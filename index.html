@@ -1078,7 +1078,7 @@ function renderRequests() {
 
   listEl.innerHTML = state.requests.map(r => {
     const member = findMember(r.personId);
-    const name = member ? member.name : 'Unknown';
+    const name = member ? member.name : 'לא ידוע';
     const typeLabel = r.type === 'blackout' ? 'חסימה' : r.type === 'prefer-off' ? 'מעדיף בחוץ' : 'מעדיף בבסיס';
     const typeClass = r.type === 'blackout' ? 'blackout' : 'preference';
     const reasonMap = { 'sick': 'מחלה', 'day-job': 'עבודה אזרחית', 'personal': 'העדפה אישית', 'other': 'אחר' };
