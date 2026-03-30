@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Base Days Rotation Scheduler</title>
+<title>מתזמן תורנות בסיס</title>
 <style>
 /* === Reset & Base === */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,7 +27,8 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Heebo', sans-serif;
+  direction: rtl;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -290,7 +291,7 @@ input:focus, select:focus { border-color: var(--accent); }
 
 .dashboard-table th, .dashboard-table td {
   padding: 0.5rem 0.75rem;
-  text-align: left;
+  text-align: right;
   border-bottom: 1px solid var(--border);
 }
 
@@ -355,16 +356,16 @@ input:focus, select:focus { border-color: var(--accent); }
 <body>
 
 <header>
-  <h1>Base Days Rotation Scheduler</h1>
+  <h1>מתזמן תורנות בסיס</h1>
   <nav>
-    <button class="active" onclick="showSection('teams')">Teams</button>
-    <button onclick="showSection('schedule')">Schedule</button>
-    <button onclick="showSection('requests')">Requests</button>
-    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button class="active" onclick="showSection('teams')">צוותים</button>
+    <button onclick="showSection('schedule')">לוח זמנים</button>
+    <button onclick="showSection('requests')">בקשות</button>
+    <button onclick="showSection('dashboard')">לוח מחוונים</button>
   </nav>
   <div class="header-actions">
-    <button class="btn-ghost btn-sm" onclick="exportData()">Export</button>
-    <button class="btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">Import</button>
+    <button class="btn-ghost btn-sm" onclick="exportData()">ייצוא</button>
+    <button class="btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">ייבוא</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
   </div>
 </header>
@@ -379,23 +380,23 @@ input:focus, select:focus { border-color: var(--accent); }
   <!-- ==================== SCHEDULE SECTION ==================== -->
   <section id="sec-schedule">
     <div class="card">
-      <h2>Rotation Configuration</h2>
+      <h2>הגדרות תורנות</h2>
       <div class="inline-form">
-        <label>Days off base (per team): <input type="number" id="daysOffBase" min="1" max="90" value="7" onchange="updateRotationConfig()"></label>
-        <label>Start date: <input type="date" id="rotationStart" onchange="updateRotationConfig()"></label>
-        <label>Starts away:
+        <label>ימים מחוץ לבסיס (לצוות): <input type="number" id="daysOffBase" min="1" max="90" value="7" onchange="updateRotationConfig()"></label>
+        <label>תאריך התחלה: <input type="date" id="rotationStart" onchange="updateRotationConfig()"></label>
+        <label>מתחיל בחוץ:
           <select id="startsAway" onchange="updateRotationConfig()">
             <!-- Populated dynamically -->
           </select>
         </label>
-        <label>Min coverage: <input type="number" id="minCoverage" min="0" max="18" value="4" onchange="updateRotationConfig()"></label>
+        <label>כיסוי מינימלי: <input type="number" id="minCoverage" min="0" max="18" value="4" onchange="updateRotationConfig()"></label>
       </div>
     </div>
 
     <div class="calendar-controls">
-      <button class="btn-ghost btn-sm" onclick="calendarNav(-1)">&larr; Prev</button>
+      <button class="btn-ghost btn-sm" onclick="calendarNav(-1)">הקודם &rarr;</button>
       <strong id="calendarTitle"></strong>
-      <button class="btn-ghost btn-sm" onclick="calendarNav(1)">Next &rarr;</button>
+      <button class="btn-ghost btn-sm" onclick="calendarNav(1)">&larr; הבא</button>
     </div>
 
     <div id="coverageWarnings" class="coverage-warnings"></div>
@@ -405,46 +406,46 @@ input:focus, select:focus { border-color: var(--accent); }
   <!-- ==================== REQUESTS SECTION ==================== -->
   <section id="sec-requests">
     <div class="card">
-      <h2>Add Special Request</h2>
+      <h2>הוספת בקשה מיוחדת</h2>
       <div class="request-form inline-form">
         <select id="reqPerson">
           <!-- Populated dynamically -->
         </select>
         <select id="reqType">
-          <option value="blackout">Blackout (Hard)</option>
-          <option value="prefer-off">Prefer Off Base</option>
-          <option value="prefer-on">Prefer On Base</option>
+          <option value="blackout">חסימה (קשיחה)</option>
+          <option value="prefer-off">מעדיף מחוץ לבסיס</option>
+          <option value="prefer-on">מעדיף בבסיס</option>
         </select>
         <input type="date" id="reqStart">
         <input type="date" id="reqEnd">
         <select id="reqReason">
-          <option value="sick">Sick</option>
-          <option value="day-job">Day Job</option>
-          <option value="personal">Personal Preference</option>
-          <option value="other">Other</option>
+          <option value="sick">מחלה</option>
+          <option value="day-job">עבודה אזרחית</option>
+          <option value="personal">העדפה אישית</option>
+          <option value="other">אחר</option>
         </select>
-        <button onclick="addRequest()">Add</button>
+        <button onclick="addRequest()">הוסף</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Active Requests</h2>
+      <h2>בקשות פעילות</h2>
       <div id="requestList" class="request-list"></div>
     </div>
 
     <div class="card">
-      <h2>Manual Swap</h2>
+      <h2>החלפה ידנית</h2>
       <div class="swap-panel">
         <div class="inline-form">
-          <label>Start: <input type="date" id="swapStart"></label>
-          <label>End: <input type="date" id="swapEnd"></label>
-          <label>Off base:
+          <label>מתאריך: <input type="date" id="swapStart"></label>
+          <label>עד תאריך: <input type="date" id="swapEnd"></label>
+          <label>מחוץ לבסיס:
             <select id="swapOut"><!-- Populated --></select>
           </label>
-          <label>On base:
+          <label>בבסיס:
             <select id="swapIn"><!-- Populated --></select>
           </label>
-          <button onclick="executeSwap()">Swap</button>
+          <button onclick="executeSwap()">החלף</button>
         </div>
       </div>
     </div>
@@ -455,19 +456,19 @@ input:focus, select:focus { border-color: var(--accent); }
   <!-- ==================== DASHBOARD SECTION ==================== -->
   <section id="sec-dashboard">
     <div class="card">
-      <h2>Fairness Overview</h2>
+      <h2>סקירת הוגנות</h2>
       <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:1rem;">
-        Fairness is informational — imbalances from sick days or day jobs are expected and acceptable.
+        נתוני ההוגנות הם למידע בלבד — חוסר איזון בגלל ימי מחלה או עבודה אזרחית הוא צפוי ומקובל.
       </p>
       <table class="dashboard-table" id="dashboardTable">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Team</th>
-            <th>Base Days</th>
-            <th>Away Days</th>
-            <th>Balance</th>
-            <th>Absences</th>
+            <th>שם</th>
+            <th>צוות</th>
+            <th>ימים בבסיס</th>
+            <th>ימים בחוץ</th>
+            <th>איזון</th>
+            <th>היעדרויות</th>
           </tr>
         </thead>
         <tbody id="dashboardBody"></tbody>
@@ -479,21 +480,21 @@ input:focus, select:focus { border-color: var(--accent); }
 <!-- Edit Member Modal -->
 <div class="modal-overlay" id="editMemberModal">
   <div class="modal">
-    <h3 id="editMemberTitle">Edit Member</h3>
+    <h3 id="editMemberTitle">עריכת חבר צוות</h3>
     <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.5rem">
       <label style="font-size:0.8125rem">
-        Prior Base Days
+        ימים קודמים בבסיס
         <input type="number" id="editPriorBase" min="0" value="0" style="width:100%;margin-top:0.25rem">
       </label>
       <label style="font-size:0.8125rem">
-        Prior Away Days
+        ימים קודמים בחוץ
         <input type="number" id="editPriorAway" min="0" value="0" style="width:100%;margin-top:0.25rem">
       </label>
-      <p style="font-size:0.6875rem;color:var(--text-dim)">Days from before this tool was in use. Added to rotation-computed totals for fairness tracking.</p>
+      <p style="font-size:0.6875rem;color:var(--text-dim)">ימים מלפני השימוש בכלי הזה. מתווספים לסכום התורנות לצורך מעקב הוגנות.</p>
     </div>
     <div class="modal-actions">
-      <button class="btn-ghost" onclick="closeEditMember()">Cancel</button>
-      <button onclick="saveEditMember()">Save</button>
+      <button class="btn-ghost" onclick="closeEditMember()">ביטול</button>
+      <button onclick="saveEditMember()">שמור</button>
     </div>
   </div>
 </div>
@@ -501,11 +502,11 @@ input:focus, select:focus { border-color: var(--accent); }
 <!-- Confirm Modal -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal">
-    <h3 id="confirmTitle">Confirm</h3>
+    <h3 id="confirmTitle">אישור</h3>
     <p id="confirmMsg"></p>
     <div class="modal-actions">
-      <button class="btn-ghost" onclick="closeConfirm(false)">Cancel</button>
-      <button class="btn-danger" onclick="closeConfirm(true)">Confirm</button>
+      <button class="btn-ghost" onclick="closeConfirm(false)">ביטול</button>
+      <button class="btn-danger" onclick="closeConfirm(true)">אישור</button>
     </div>
   </div>
 </div>
@@ -520,9 +521,9 @@ const TEAM_COLORS = ['var(--team-a)', 'var(--team-b)', 'var(--team-c)'];
 
 let state = {
   teams: [
-    { name: 'Alpha', members: [] },
-    { name: 'Bravo', members: [] },
-    { name: 'Charlie', members: [] }
+    { name: 'אלפא', members: [] },
+    { name: 'בראבו', members: [] },
+    { name: 'צ\'רלי', members: [] }
   ],
   rotation: {
     daysOffBase: 7,
@@ -546,7 +547,7 @@ function save() {
   try {
     localStorage.setItem('baseDaysScheduler', JSON.stringify(state));
   } catch (e) {
-    showNotification('Could not save data. Storage may be full.', 'warning');
+    showNotification('לא ניתן לשמור נתונים. ייתכן שהאחסון מלא.', 'warning');
   }
 }
 
@@ -558,11 +559,11 @@ function load() {
       if (parsed && parsed.teams && Array.isArray(parsed.teams)) {
         state = { ...state, ...parsed };
       } else {
-        showNotification('Stored data was invalid. Starting fresh.', 'warning');
+        showNotification('נתונים שמורים לא תקינים. מתחיל מחדש.', 'warning');
       }
     }
   } catch (e) {
-    showNotification('Could not load saved data. Starting fresh.', 'warning');
+    showNotification('לא ניתן לטעון נתונים שמורים. מתחיל מחדש.', 'warning');
   }
 }
 
@@ -583,17 +584,17 @@ function importData(event) {
     try {
       const data = JSON.parse(e.target.result);
       if (!data.teams || !Array.isArray(data.teams) || data.teams.length !== TEAM_COUNT) {
-        showNotification('Invalid file: must contain exactly 3 teams.', 'warning');
+        showNotification('קובץ לא תקין: חייב להכיל בדיוק 3 צוותים.', 'warning');
         return;
       }
-      const ok = await showConfirm('Import Data', 'This will overwrite all current data. Continue?');
+      const ok = await showConfirm('ייבוא נתונים', 'פעולה זו תדרוס את כל הנתונים הנוכחיים. להמשיך?');
       if (!ok) return;
       state = { ...state, ...data };
       save();
       renderAll();
-      showNotification('Data imported successfully.', 'info');
+      showNotification('הנתונים יובאו בהצלחה.', 'info');
     } catch (err) {
-      showNotification('Invalid JSON file. Could not import.', 'warning');
+      showNotification('קובץ JSON לא תקין. לא ניתן לייבא.', 'warning');
     }
   };
   reader.readAsText(file);
@@ -709,15 +710,15 @@ function renderTeams() {
       <div class="team-header">
         <input class="team-name-input" value="${esc(team.name)}"
                onchange="renameTeam(${ti}, this.value)">
-        <span class="badge" style="background:${TEAM_COLORS[ti]};color:#000">${team.members.length} members</span>
+        <span class="badge" style="background:${TEAM_COLORS[ti]};color:#000">${team.members.length} חברים</span>
       </div>
       <ul class="member-list" id="memberList-${ti}">
         ${team.members.map(m => `
           <li class="member-item" draggable="true" data-person-id="${m.id}" data-team="${ti}">
-            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer">${esc(m.name)} <span class="member-days">${m.baseDays || 0}d base</span></span>
+            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer">${esc(m.name)} <span class="member-days">${m.baseDays || 0} ימים בבסיס</span></span>
             <span class="member-actions">
               <select class="move-select" onchange="moveMember(${m.id}, ${ti}, parseInt(this.value)); this.selectedIndex=0;">
-                <option value="">Move...</option>
+                <option value="">העבר...</option>
                 ${otherTeams.map(oi => `<option value="${oi}">${esc(state.teams[oi].name)}</option>`).join('')}
               </select>
               <button class="btn-sm btn-danger" onclick="removeMember(${m.id}, ${ti})">✕</button>
@@ -726,7 +727,7 @@ function renderTeams() {
         `).join('')}
       </ul>
       <div class="inline-form" style="margin-top:0.5rem">
-        <input type="text" placeholder="Add member..." id="addInput-${ti}"
+        <input type="text" placeholder="הוסף חבר..." id="addInput-${ti}"
                onkeydown="if(event.key==='Enter') addMember(${ti})">
         <button class="btn-sm" onclick="addMember(${ti})" ${getTotalPeople() >= MAX_PEOPLE ? 'disabled' : ''}>Add</button>
       </div>
@@ -742,7 +743,7 @@ function addMember(teamIndex) {
   const name = input.value.trim();
   if (!name) return;
   if (getTotalPeople() >= MAX_PEOPLE) {
-    showNotification(`Maximum ${MAX_PEOPLE} people reached.`, 'warning');
+    showNotification(`הגעת למקסימום ${MAX_PEOPLE} אנשים.`, 'warning');
     return;
   }
   state.teams[teamIndex].members.push({
@@ -761,7 +762,7 @@ function addMember(teamIndex) {
 async function removeMember(personId, teamIndex) {
   const member = state.teams[teamIndex].members.find(m => m.id === personId);
   if (!member) return;
-  const ok = await showConfirm('Remove Member', `Remove ${member.name} from ${state.teams[teamIndex].name}? Their data will be lost.`);
+  const ok = await showConfirm('הסרת חבר צוות', `להסיר את ${member.name} מ${state.teams[teamIndex].name}? הנתונים שלו יאבדו.`);
   if (!ok) return;
   state.teams[teamIndex].members = state.teams[teamIndex].members.filter(m => m.id !== personId);
   // Also remove their requests
@@ -782,7 +783,7 @@ function moveMember(personId, fromTeam, toTeam) {
 }
 
 function renameTeam(index, name) {
-  state.teams[index].name = name.trim() || `Team ${index + 1}`;
+  state.teams[index].name = name.trim() || `צוות ${index + 1}`;
   save();
   renderAll();
 }
@@ -799,7 +800,7 @@ function checkBalance() {
       if (t.members.length === max) suggestion.push(`${t.name} (${t.members.length})`);
     });
     alertEl.innerHTML = `<div class="alert alert-warning">
-      Teams are unbalanced. Consider moving members from ${suggestion.join(', ')} to even out rosters.
+      הצוותים לא מאוזנים. שקול להעביר חברים מ${suggestion.join(', ')} כדי לאזן את הרכבים.
     </div>`;
   } else {
     alertEl.innerHTML = '';
@@ -809,7 +810,7 @@ function checkBalance() {
   const emptyTeams = state.teams.filter(t => t.members.length === 0);
   if (emptyTeams.length > 0 && getTotalPeople() > 0) {
     alertEl.innerHTML += `<div class="alert alert-warning">
-      ${emptyTeams.map(t => t.name).join(', ')} ha${emptyTeams.length > 1 ? 've' : 's'} no members. Coverage will be reduced during rotation.
+      ל${emptyTeams.map(t => t.name).join(', ')} אין חברים. הכיסוי יפגע במהלך התורנות.
     </div>`;
   }
 }
@@ -917,13 +918,13 @@ function renderCalendar() {
   const month = viewDate.getMonth();
 
   document.getElementById('calendarTitle').textContent =
-    viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    viewDate.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
 
   const grid = document.getElementById('calendarGrid');
   grid.innerHTML = '';
 
   // Day headers
-  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+  ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].forEach(d => {
     const el = document.createElement('div');
     el.className = 'cal-header';
     el.textContent = d;
@@ -990,7 +991,7 @@ function renderCalendar() {
     const countColor = belowMin ? 'var(--warning)' : 'var(--text-dim)';
 
     el.innerHTML = `
-      <div class="cal-day-num">${day} <span style="font-size:0.5625rem;color:${countColor};font-weight:400">${onBaseCount} on</span></div>
+      <div class="cal-day-num">${day} <span style="font-size:0.5625rem;color:${countColor};font-weight:400">${onBaseCount} בבסיס</span></div>
       ${state.teams.map((t, i) => {
         const isAway = i === awayTeam;
         return `<div class="cal-team-badge ${isAway ? 'away' : 'on-base'}" data-team="${i}">${esc(t.name)}</div>`;
@@ -1004,9 +1005,9 @@ function renderCalendar() {
   const warningsEl = document.getElementById('coverageWarnings');
   if (warnings.length > 0) {
     warningsEl.innerHTML = `<div class="alert alert-warning">
-      ${warnings.length} day${warnings.length > 1 ? 's' : ''} below minimum coverage (${state.minCoverage}):
+      ${warnings.length} ימים מתחת לכיסוי מינימלי (${state.minCoverage}):
       ${warnings.slice(0, 5).map(w => `${w.date} (${w.count})`).join(', ')}
-      ${warnings.length > 5 ? `... and ${warnings.length - 5} more` : ''}
+      ${warnings.length > 5 ? `... ועוד ${warnings.length - 5}` : ''}
     </div>`;
   } else {
     warningsEl.innerHTML = '';
@@ -1023,7 +1024,7 @@ function populatePersonSelects() {
 
   ['reqPerson', 'swapOut', 'swapIn'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.innerHTML = options || '<option value="">No members</option>';
+    if (el) el.innerHTML = options || '<option value="">אין חברים</option>';
   });
 }
 
@@ -1035,11 +1036,11 @@ function addRequest() {
   const reason = document.getElementById('reqReason').value;
 
   if (!personId || !startDate || !endDate) {
-    showNotification('Please fill in all fields.', 'warning');
+    showNotification('נא למלא את כל השדות.', 'warning');
     return;
   }
   if (startDate > endDate) {
-    showNotification('Start date must be before end date.', 'warning');
+    showNotification('תאריך התחלה חייב להיות לפני תאריך סיום.', 'warning');
     return;
   }
 
@@ -1058,7 +1059,7 @@ function addRequest() {
 }
 
 async function removeRequest(id) {
-  const ok = await showConfirm('Remove Request', 'Remove this special request?');
+  const ok = await showConfirm('הסרת בקשה', 'להסיר את הבקשה המיוחדת הזו?');
   if (!ok) return;
   state.requests = state.requests.filter(r => r.id !== id);
   save();
@@ -1070,14 +1071,14 @@ function renderRequests() {
   const listEl = document.getElementById('requestList');
 
   if (state.requests.length === 0) {
-    listEl.innerHTML = '<p style="color:var(--text-dim);font-size:0.8125rem;">No active requests.</p>';
+    listEl.innerHTML = '<p style="color:var(--text-dim);font-size:0.8125rem;">אין בקשות פעילות.</p>';
     return;
   }
 
   listEl.innerHTML = state.requests.map(r => {
     const member = findMember(r.personId);
     const name = member ? member.name : 'Unknown';
-    const typeLabel = r.type === 'blackout' ? 'Blackout' : r.type === 'prefer-off' ? 'Prefer Off' : 'Prefer On';
+    const typeLabel = r.type === 'blackout' ? 'חסימה' : r.type === 'prefer-off' ? 'מעדיף בחוץ' : 'מעדיף בבסיס';
     const typeClass = r.type === 'blackout' ? 'blackout' : 'preference';
     const reasonLabel = r.reason.charAt(0).toUpperCase() + r.reason.slice(1).replace('-', ' ');
 
@@ -1139,17 +1140,17 @@ function checkSwapSuggestions() {
 
   if (suggestions.length > 0) {
     suggestionsEl.innerHTML = `<div class="card">
-      <h2>Swap Suggestions</h2>
+      <h2>הצעות החלפה</h2>
       <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:0.75rem">
-        These days are below minimum coverage. Consider swapping someone in.
+        ימים אלה מתחת לכיסוי מינימלי. שקול להכניס מישהו.
       </p>
       ${suggestions.slice(0, 5).map(s => `
         <div class="request-item">
-          <span>${s.date} — ${s.count}/${state.minCoverage} on base</span>
+          <span>${s.date} — ${s.count}/${state.minCoverage} בבסיס</span>
           <span>
             ${s.candidates.map(c => `
               <button class="btn-sm btn-warning" onclick="suggestSwap('${s.date}', ${c.id})">
-                Bring ${esc(c.name)}
+                הכנס את ${esc(c.name)}
               </button>
             `).join(' ')}
           </span>
@@ -1168,19 +1169,19 @@ async function suggestSwap(dateStr, onPersonId) {
   ).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
 
   if (onBase.length === 0) {
-    showNotification('No one on base to swap out.', 'warning');
+    showNotification('אין אף אחד בבסיס להחלפה.', 'warning');
     return;
   }
 
   const offPerson = onBase[0]; // Person with most base days goes off
   const onPerson = findMember(onPersonId);
   if (!onPerson) {
-    showNotification('Person no longer exists.', 'warning');
+    showNotification('האדם כבר לא קיים.', 'warning');
     return;
   }
 
-  const ok = await showConfirm('Accept Swap Suggestion',
-    `Swap ${offPerson.name} (off base) with ${onPerson.name} (on base) on ${dateStr}?`);
+  const ok = await showConfirm('אישור הצעת החלפה',
+    `להחליף את ${offPerson.name} (מחוץ לבסיס) עם ${onPerson.name} (בבסיס) ב-${dateStr}?`);
   if (!ok) return;
 
   state.swaps.push({
@@ -1192,7 +1193,7 @@ async function suggestSwap(dateStr, onPersonId) {
   });
   save();
   renderRequests();
-  showNotification('Swap applied.', 'info');
+  showNotification('ההחלפה בוצעה.', 'info');
 }
 
 function executeSwap() {
@@ -1202,19 +1203,19 @@ function executeSwap() {
   const onId = parseInt(document.getElementById('swapIn').value);
 
   if (!startDate || !endDate) {
-    showNotification('Please select start and end dates.', 'warning');
+    showNotification('נא לבחור תאריך התחלה וסיום.', 'warning');
     return;
   }
   if (startDate > endDate) {
-    showNotification('Start date must be before end date.', 'warning');
+    showNotification('תאריך התחלה חייב להיות לפני תאריך סיום.', 'warning');
     return;
   }
   if (!offId || !onId) {
-    showNotification('Please select both people.', 'warning');
+    showNotification('נא לבחור את שני האנשים.', 'warning');
     return;
   }
   if (offId === onId) {
-    showNotification('Cannot swap a person with themselves.', 'warning');
+    showNotification('לא ניתן להחליף אדם עם עצמו.', 'warning');
     return;
   }
 
@@ -1227,7 +1228,7 @@ function executeSwap() {
   });
   save();
   renderRequests();
-  showNotification('Swap applied.', 'info');
+  showNotification('ההחלפה בוצעה.', 'info');
 }
 
 // === Dashboard ===
@@ -1265,7 +1266,7 @@ function renderDashboard() {
   const tbody = document.getElementById('dashboardBody');
 
   if (members.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-dim)">No team members yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-dim)">אין חברי צוות עדיין.</td></tr>';
     return;
   }
 
