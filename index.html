@@ -476,6 +476,28 @@ input:focus, select:focus { border-color: var(--accent); }
   </section>
 </main>
 
+<!-- Edit Member Modal -->
+<div class="modal-overlay" id="editMemberModal">
+  <div class="modal">
+    <h3 id="editMemberTitle">Edit Member</h3>
+    <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.5rem">
+      <label style="font-size:0.8125rem">
+        Prior Base Days
+        <input type="number" id="editPriorBase" min="0" value="0" style="width:100%;margin-top:0.25rem">
+      </label>
+      <label style="font-size:0.8125rem">
+        Prior Away Days
+        <input type="number" id="editPriorAway" min="0" value="0" style="width:100%;margin-top:0.25rem">
+      </label>
+      <p style="font-size:0.6875rem;color:var(--text-dim)">Days from before this tool was in use. Added to rotation-computed totals for fairness tracking.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeEditMember()">Cancel</button>
+      <button onclick="saveEditMember()">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- Confirm Modal -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal">
@@ -612,6 +634,39 @@ function closeConfirm(result) {
   }
 }
 
+// === Edit Member Modal ===
+
+let editMemberId = null;
+let editMemberTeam = null;
+
+function openEditMember(personId, teamIndex) {
+  const member = state.teams[teamIndex].members.find(m => m.id === personId);
+  if (!member) return;
+  editMemberId = personId;
+  editMemberTeam = teamIndex;
+  document.getElementById('editMemberTitle').textContent = member.name;
+  document.getElementById('editPriorBase').value = member.priorBaseDays || 0;
+  document.getElementById('editPriorAway').value = member.priorAwayDays || 0;
+  document.getElementById('editMemberModal').classList.add('active');
+}
+
+function closeEditMember() {
+  document.getElementById('editMemberModal').classList.remove('active');
+  editMemberId = null;
+  editMemberTeam = null;
+}
+
+function saveEditMember() {
+  if (editMemberId === null || editMemberTeam === null) return;
+  const member = state.teams[editMemberTeam].members.find(m => m.id === editMemberId);
+  if (!member) return;
+  member.priorBaseDays = Math.max(0, parseInt(document.getElementById('editPriorBase').value) || 0);
+  member.priorAwayDays = Math.max(0, parseInt(document.getElementById('editPriorAway').value) || 0);
+  save();
+  closeEditMember();
+  renderTeams();
+}
+
 // === Navigation ===
 
 function showSection(name) {
@@ -659,7 +714,7 @@ function renderTeams() {
       <ul class="member-list" id="memberList-${ti}">
         ${team.members.map(m => `
           <li class="member-item" draggable="true" data-person-id="${m.id}" data-team="${ti}">
-            <span>${esc(m.name)} <span class="member-days">${m.baseDays || 0}d base</span></span>
+            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer">${esc(m.name)} <span class="member-days">${m.baseDays || 0}d base</span></span>
             <span class="member-actions">
               <select class="move-select" onchange="moveMember(${m.id}, ${ti}, parseInt(this.value)); this.selectedIndex=0;">
                 <option value="">Move...</option>
@@ -694,7 +749,9 @@ function addMember(teamIndex) {
     id: state.nextPersonId++,
     name,
     baseDays: 0,
-    awayDays: 0
+    awayDays: 0,
+    priorBaseDays: 0,
+    priorAwayDays: 0
   });
   input.value = '';
   save();
@@ -1176,8 +1233,11 @@ function executeSwap() {
 // === Dashboard ===
 
 function recalculateDays() {
-  // Reset counts
-  state.teams.forEach(t => t.members.forEach(m => { m.baseDays = 0; m.awayDays = 0; }));
+  // Start from prior (historical) days, then add rotation-computed days
+  state.teams.forEach(t => t.members.forEach(m => {
+    m.baseDays = m.priorBaseDays || 0;
+    m.awayDays = m.priorAwayDays || 0;
+  }));
 
   // Count over past 90 days + future scheduled
   const today = new Date();
