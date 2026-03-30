@@ -923,13 +923,15 @@ function renderCalendar() {
     if (hasRequests) icons += '⚠';
     if (hasSwaps) icons += '↔';
 
+    // Show effective on-base count (reflects swaps/blackouts, not just team rotation)
+    const countColor = belowMin ? 'var(--warning)' : 'var(--text-dim)';
+
     el.innerHTML = `
-      <div class="cal-day-num">${day}</div>
+      <div class="cal-day-num">${day} <span style="font-size:0.5625rem;color:${countColor};font-weight:400">${onBaseCount} on</span></div>
       ${state.teams.map((t, i) => {
         const isAway = i === awayTeam;
         return `<div class="cal-team-badge ${isAway ? 'away' : 'on-base'}" data-team="${i}">${esc(t.name)}</div>`;
       }).join('')}
-      ${belowMin ? `<div style="color:var(--warning);font-size:0.5625rem;margin-top:2px">${onBaseCount}/${state.minCoverage}</div>` : ''}
       ${icons ? `<div class="cal-icons">${icons}</div>` : ''}
     `;
     grid.appendChild(el);
