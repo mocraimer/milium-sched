@@ -436,7 +436,8 @@ input:focus, select:focus { border-color: var(--accent); }
       <h2>Manual Swap</h2>
       <div class="swap-panel">
         <div class="inline-form">
-          <label>Date: <input type="date" id="swapDate"></label>
+          <label>Start: <input type="date" id="swapStart"></label>
+          <label>End: <input type="date" id="swapEnd"></label>
           <label>Off base:
             <select id="swapOut"><!-- Populated --></select>
           </label>
@@ -508,7 +509,7 @@ let state = {
   },
   minCoverage: 4,
   requests: [],   // { id, personId, type, startDate, endDate, reason }
-  swaps: [],      // { id, date, offPersonId, onPersonId }
+  swaps: [],      // { id, startDate, endDate, offPersonId, onPersonId }
   nextPersonId: 1,
   nextRequestId: 1,
   nextSwapId: 1
@@ -794,7 +795,10 @@ function getAwayTeamForDate(dateStr) {
 
 function getEffectiveStatus(personId, dateStr) {
   // Check swaps first (most specific)
-  const swap = state.swaps.find(s => s.date === dateStr && (s.offPersonId === personId || s.onPersonId === personId));
+  const swap = state.swaps.find(s =>
+    dateStr >= s.startDate && dateStr <= s.endDate &&
+    (s.offPersonId === personId || s.onPersonId === personId)
+  );
   if (swap) {
     if (swap.offPersonId === personId) return 'away';
     if (swap.onPersonId === personId) return 'on-base';
@@ -918,7 +922,7 @@ function renderCalendar() {
     // Check for requests/swaps on this day — distinguish blackouts from preferences
     const hasBlackouts = state.requests.some(r => r.type === 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
     const hasPreferences = state.requests.some(r => r.type !== 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
-    const hasSwaps = state.swaps.some(s => s.date === dateStr);
+    const hasSwaps = state.swaps.some(s => dateStr >= s.startDate && dateStr <= s.endDate);
 
     let icons = '';
     if (hasBlackouts) icons += '🚫';
@@ -1124,7 +1128,8 @@ async function suggestSwap(dateStr, onPersonId) {
 
   state.swaps.push({
     id: state.nextSwapId++,
-    date: dateStr,
+    startDate: dateStr,
+    endDate: dateStr,
     offPersonId: offPerson.id,
     onPersonId: onPersonId
   });
@@ -1134,12 +1139,17 @@ async function suggestSwap(dateStr, onPersonId) {
 }
 
 function executeSwap() {
-  const date = document.getElementById('swapDate').value;
+  const startDate = document.getElementById('swapStart').value;
+  const endDate = document.getElementById('swapEnd').value;
   const offId = parseInt(document.getElementById('swapOut').value);
   const onId = parseInt(document.getElementById('swapIn').value);
 
-  if (!date) {
-    showNotification('Please select a date.', 'warning');
+  if (!startDate || !endDate) {
+    showNotification('Please select start and end dates.', 'warning');
+    return;
+  }
+  if (startDate > endDate) {
+    showNotification('Start date must be before end date.', 'warning');
     return;
   }
   if (!offId || !onId) {
@@ -1153,7 +1163,8 @@ function executeSwap() {
 
   state.swaps.push({
     id: state.nextSwapId++,
-    date,
+    startDate,
+    endDate,
     offPersonId: offId,
     onPersonId: onId
   });
