@@ -730,7 +730,7 @@ function renderTeams() {
       <div class="inline-form" style="margin-top:0.5rem">
         <input type="text" placeholder="הוסף חבר..." id="addInput-${ti}"
                onkeydown="if(event.key==='Enter') addMember(${ti})">
-        <button class="btn-sm" onclick="addMember(${ti})" ${getTotalPeople() >= MAX_PEOPLE ? 'disabled' : ''}>Add</button>
+        <button class="btn-sm" onclick="addMember(${ti})" ${getTotalPeople() >= MAX_PEOPLE ? 'disabled' : ''}>הוסף</button>
       </div>
     `;
     grid.appendChild(card);
@@ -1081,13 +1081,14 @@ function renderRequests() {
     const name = member ? member.name : 'Unknown';
     const typeLabel = r.type === 'blackout' ? 'חסימה' : r.type === 'prefer-off' ? 'מעדיף בחוץ' : 'מעדיף בבסיס';
     const typeClass = r.type === 'blackout' ? 'blackout' : 'preference';
-    const reasonLabel = r.reason.charAt(0).toUpperCase() + r.reason.slice(1).replace('-', ' ');
+    const reasonMap = { 'sick': 'מחלה', 'day-job': 'עבודה אזרחית', 'personal': 'העדפה אישית', 'other': 'אחר' };
+    const reasonLabel = reasonMap[r.reason] || r.reason;
 
     return `<div class="request-item">
       <span>
         <strong>${esc(name)}</strong>
         <span class="${typeClass}"> ${typeLabel}</span>
-        ${r.startDate} to ${r.endDate}
+        ${r.startDate} עד ${r.endDate}
         <span class="badge" style="background:var(--surface);border:1px solid var(--border)">${reasonLabel}</span>
       </span>
       <button class="btn-sm btn-danger" onclick="removeRequest(${r.id})">✕</button>
@@ -1275,7 +1276,8 @@ function renderDashboard() {
   const reasonsByPerson = {};
   state.requests.forEach(r => {
     if (!reasonsByPerson[r.personId]) reasonsByPerson[r.personId] = [];
-    const label = r.reason.charAt(0).toUpperCase() + r.reason.slice(1).replace('-', ' ');
+    const reasonMap = { 'sick': 'מחלה', 'day-job': 'עבודה אזרחית', 'personal': 'העדפה אישית', 'other': 'אחר' };
+    const label = reasonMap[r.reason] || r.reason;
     if (!reasonsByPerson[r.personId].includes(label)) {
       reasonsByPerson[r.personId].push(label);
     }
