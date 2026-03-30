@@ -381,8 +381,7 @@ input:focus, select:focus { border-color: var(--accent); }
     <div class="card">
       <h2>Rotation Configuration</h2>
       <div class="inline-form">
-        <label>Days on base: <input type="number" id="daysOnBase" min="1" max="90" value="14" onchange="updateRotationConfig()"></label>
-        <label>Days off base: <input type="number" id="daysOffBase" min="1" max="90" value="7" onchange="updateRotationConfig()"></label>
+        <label>Days off base (per team): <input type="number" id="daysOffBase" min="1" max="90" value="7" onchange="updateRotationConfig()"></label>
         <label>Start date: <input type="date" id="rotationStart" onchange="updateRotationConfig()"></label>
         <label>Starts away:
           <select id="startsAway" onchange="updateRotationConfig()">
@@ -503,9 +502,8 @@ let state = {
     { name: 'Charlie', members: [] }
   ],
   rotation: {
-    daysOnBase: 14,
     daysOffBase: 7,
-    startDate: new Date().toISOString().slice(0, 10),
+    startDate: toDateStr(new Date()),
     startsAwayIndex: 2
   },
   minCoverage: 4,
@@ -549,7 +547,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `rotation-schedule-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `rotation-schedule-${toDateStr(new Date())}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -761,7 +759,6 @@ function checkBalance() {
 // === Rotation Engine ===
 
 function updateRotationConfig() {
-  state.rotation.daysOnBase = parseInt(document.getElementById('daysOnBase').value) || 14;
   state.rotation.daysOffBase = parseInt(document.getElementById('daysOffBase').value) || 7;
   state.rotation.startDate = document.getElementById('rotationStart').value;
   state.rotation.startsAwayIndex = parseInt(document.getElementById('startsAway').value);
@@ -772,13 +769,9 @@ function updateRotationConfig() {
 
 /**
  * Returns which team is away on a given date.
- * Rotation cycle: each team takes turns being away.
- * Cycle length = daysOnBase + daysOffBase (but from perspective of away team, they're off for daysOffBase).
- *
- * Actually the rotation works as: the "away" slot rotates among 3 teams.
+ * With 3 teams, 2 are always on base and 1 is away.
  * Each team is away for `daysOffBase` days, then the next team goes away.
- * So the full cycle = 3 * daysOffBase days.
- * During any period, 2 teams are on base and 1 is away.
+ * Full cycle = 3 * daysOffBase days (each team gets one away slot per cycle).
  */
 function getAwayTeamForDate(dateStr) {
   const start = new Date(state.rotation.startDate + 'T00:00:00');
@@ -846,7 +839,6 @@ function populateRotationControls() {
     `<option value="${i}" ${i === state.rotation.startsAwayIndex ? 'selected' : ''}>${esc(t.name)}</option>`
   ).join('');
 
-  document.getElementById('daysOnBase').value = state.rotation.daysOnBase;
   document.getElementById('daysOffBase').value = state.rotation.daysOffBase;
   document.getElementById('rotationStart').value = state.rotation.startDate;
   document.getElementById('minCoverage').value = state.minCoverage;
@@ -897,7 +889,7 @@ function renderCalendar() {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const date = new Date(year, month, day);
-    const dateStr = date.toISOString().slice(0, 10);
+    const dateStr = toDateStr(date);
     const isToday = date.getTime() === today.getTime();
     const isHistory = date < today;
     const isTooOld = date < historyLimit;
@@ -1051,19 +1043,17 @@ function checkSwapSuggestions() {
   for (let d = 0; d < 30; d++) {
     const date = new Date(today);
     date.setDate(date.getDate() + d);
-    const dateStr = date.toISOString().slice(0, 10);
+    const dateStr = toDateStr(date);
 
     const onBaseCount = getOnBaseCount(dateStr);
     if (onBaseCount < state.minCoverage) {
-      // Find candidates from away team who don't have blackouts
+      // Find away-team members available to swap in (away due to rotation, not blackout/swap)
       const awayTeam = getAwayTeamForDate(dateStr);
-      const candidates = state.teams[awayTeam].members.filter(m => {
-        const status = getEffectiveStatus(m.id, dateStr);
-        return status === 'away' && !state.requests.some(r =>
-          r.personId === m.id && r.type === 'blackout' &&
-          dateStr >= r.startDate && dateStr <= r.endDate
-        );
-      });
+      const candidates = state.teams[awayTeam].members.filter(m =>
+        getEffectiveStatus(m.id, dateStr) === 'away' &&
+        !state.requests.some(r => r.personId === m.id && r.type === 'blackout' &&
+          dateStr >= r.startDate && dateStr <= r.endDate)
+      );
 
       if (candidates.length > 0) {
         suggestions.push({
@@ -1100,7 +1090,7 @@ function checkSwapSuggestions() {
 }
 
 async function suggestSwap(dateStr, onPersonId) {
-  // Find someone on base who could go off (least base days)
+  // Find someone on base who could go off (most base days for fairness)
   const onBase = getAllMembers().filter(m =>
     getEffectiveStatus(m.id, dateStr) === 'on-base'
   ).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
@@ -1112,6 +1102,10 @@ async function suggestSwap(dateStr, onPersonId) {
 
   const offPerson = onBase[0]; // Person with most base days goes off
   const onPerson = findMember(onPersonId);
+  if (!onPerson) {
+    showNotification('Person no longer exists.', 'warning');
+    return;
+  }
 
   const ok = await showConfirm('Accept Swap Suggestion',
     `Swap ${offPerson.name} (off base) with ${onPerson.name} (on base) on ${dateStr}?`);
@@ -1169,7 +1163,7 @@ function recalculateDays() {
   start.setDate(start.getDate() - 90);
 
   for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = toDateStr(d);
     getAllMembers().forEach(m => {
       const member = state.teams[m.teamIndex].members.find(x => x.id === m.id);
       if (!member) return;
@@ -1237,6 +1231,14 @@ function esc(str) {
   const el = document.createElement('span');
   el.textContent = str;
   return el.innerHTML;
+}
+
+/** Format a local Date as YYYY-MM-DD without UTC shift */
+function toDateStr(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 // === Init ===
