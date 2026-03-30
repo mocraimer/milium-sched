@@ -665,6 +665,7 @@ function saveEditMember() {
   member.priorAwayDays = Math.max(0, parseInt(document.getElementById('editPriorAway').value) || 0);
   save();
   closeEditMember();
+  recalculateDays();
   renderTeams();
 }
 
