@@ -201,6 +201,121 @@ input:focus, select:focus { border-color: var(--accent); }
   width: auto;
 }
 
+/* === Status Panel === */
+.status-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.status-column {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.status-column::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+}
+
+.status-column.on-base::before { background: linear-gradient(90deg, var(--team-a), var(--accent)); }
+.status-column.at-home::before { background: linear-gradient(90deg, var(--warning), var(--danger)); }
+
+.status-column h3 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-column.on-base h3 { color: var(--success); }
+.status-column.at-home h3 { color: var(--warning); }
+
+.status-count {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.status-column.on-base .status-count { color: var(--success); }
+.status-column.at-home .status-count { color: var(--warning); }
+
+.status-people-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.status-person {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  background: var(--surface2);
+  transition: background 0.15s;
+}
+
+.status-person:hover { background: var(--border); }
+
+.status-person .team-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-person .team-dot[data-team="0"] { background: var(--team-a); }
+.status-person .team-dot[data-team="1"] { background: var(--team-b); }
+.status-person .team-dot[data-team="2"] { background: var(--team-c); }
+
+.status-person .person-name { flex: 1; }
+.status-person .person-team { font-size: 0.6875rem; color: var(--text-dim); }
+.status-person .person-reason {
+  font-size: 0.625rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 999px;
+  background: rgba(245,158,11,0.2);
+  color: var(--warning);
+}
+
+/* === View Toggle === */
+.view-toggle {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 0.2rem;
+}
+
+.view-toggle button {
+  background: transparent;
+  color: var(--text-dim);
+  border: none;
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.view-toggle button:hover { color: var(--text); }
+.view-toggle button.active { background: var(--accent); color: #fff; }
+
 /* === Calendar === */
 .calendar-controls {
   display: flex;
@@ -229,14 +344,21 @@ input:focus, select:focus { border-color: var(--accent); }
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0.375rem;
-  min-height: 70px;
+  min-height: 90px;
   font-size: 0.6875rem;
   position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
 }
 
-.cal-day.empty { background: transparent; border-color: transparent; }
+.cal-day:hover:not(.empty) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
 .cal-day.history { opacity: 0.6; }
-.cal-day.today { border-color: var(--accent); border-width: 2px; }
+.cal-day.today { border-color: var(--accent); border-width: 2px; box-shadow: 0 0 12px rgba(91,141,239,0.2); }
 .cal-day.warning { border-color: var(--warning); }
 
 .cal-day-num {
@@ -244,6 +366,49 @@ input:focus, select:focus { border-color: var(--accent); }
   margin-bottom: 0.25rem;
   font-size: 0.75rem;
 }
+
+.cal-people-section {
+  margin-top: 0.25rem;
+}
+
+.cal-people-section .section-label {
+  font-size: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin-bottom: 0.125rem;
+  font-weight: 600;
+}
+
+.cal-person-pip {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 1px 1px 0;
+}
+
+.cal-person-pip[data-team="0"] { background: var(--team-a); }
+.cal-person-pip[data-team="1"] { background: var(--team-b); }
+.cal-person-pip[data-team="2"] { background: var(--team-c); }
+
+.cal-person-pip.away { opacity: 0.3; }
+
+.cal-person-name {
+  font-size: 0.5rem;
+  display: inline-block;
+  padding: 0 0.2rem;
+  border-radius: 2px;
+  margin: 0 1px 1px 0;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cal-person-name[data-team="0"] { background: rgba(74,222,128,0.2); color: var(--team-a); }
+.cal-person-name[data-team="1"] { background: rgba(96,165,250,0.2); color: var(--team-b); }
+.cal-person-name[data-team="2"] { background: rgba(245,158,11,0.2); color: var(--team-c); }
+
+.cal-person-name.away { opacity: 0.35; text-decoration: line-through; }
 
 .cal-team-badge {
   display: inline-block;
@@ -262,7 +427,84 @@ input:focus, select:focus { border-color: var(--accent); }
 .cal-team-badge[data-team="1"] { background: var(--team-b); }
 .cal-team-badge[data-team="2"] { background: var(--team-c); }
 
-.cal-icons { position: absolute; top: 2px; right: 4px; font-size: 0.625rem; }
+.cal-icons { position: absolute; top: 2px; left: 4px; font-size: 0.625rem; }
+
+.month-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0.75rem 0 0.25rem;
+}
+
+/* === Day Detail Modal === */
+.day-detail-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-detail-overlay.active { display: flex; }
+
+.day-detail-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 600px;
+  width: 95%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.day-detail-modal h3 {
+  font-size: 1.125rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-detail-section {
+  margin-bottom: 1rem;
+}
+
+.day-detail-section h4 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.day-detail-section.on-base h4 { color: var(--success); }
+.day-detail-section.at-home h4 { color: var(--warning); }
+
+.day-detail-person {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  background: var(--surface2);
+  border-radius: 6px;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.day-detail-person .team-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.day-detail-person .person-info { flex: 1; }
+.day-detail-person .person-info .team-name { font-size: 0.6875rem; color: var(--text-dim); }
 
 /* === Requests Section === */
 .request-form { margin-bottom: 1rem; }
@@ -379,6 +621,9 @@ input:focus, select:focus { border-color: var(--accent); }
 
   <!-- ==================== SCHEDULE SECTION ==================== -->
   <section id="sec-schedule">
+    <!-- TODAY STATUS PANEL -->
+    <div id="todayStatusPanel" class="status-panel"></div>
+
     <div class="card">
       <h2>הגדרות תורנות</h2>
       <div class="inline-form">
@@ -397,10 +642,12 @@ input:focus, select:focus { border-color: var(--accent); }
       <button class="btn-ghost btn-sm" onclick="calendarNav(-1)">הקודם &rarr;</button>
       <strong id="calendarTitle"></strong>
       <button class="btn-ghost btn-sm" onclick="calendarNav(1)">&larr; הבא</button>
+      <div style="flex:1"></div>
+      <div class="view-toggle" id="viewModeToggle"></div>
     </div>
 
     <div id="coverageWarnings" class="coverage-warnings"></div>
-    <div class="calendar-grid" id="calendarGrid"></div>
+    <div id="calendarGrid"></div>
   </section>
 
   <!-- ==================== REQUESTS SECTION ==================== -->
@@ -455,24 +702,13 @@ input:focus, select:focus { border-color: var(--accent); }
 
   <!-- ==================== DASHBOARD SECTION ==================== -->
   <section id="sec-dashboard">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;margin-bottom:1rem" id="dashboardCards"></div>
     <div class="card">
-      <h2>סקירת הוגנות</h2>
+      <h2>מעקב שירות</h2>
       <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:1rem;">
-        נתוני ההוגנות הם למידע בלבד — חוסר איזון בגלל ימי מחלה או עבודה אזרחית הוא צפוי ומקובל.
+        נתוני ימי שירות ב-90 הימים האחרונים + ימים קודמים שהוזנו ידנית.
       </p>
-      <table class="dashboard-table" id="dashboardTable">
-        <thead>
-          <tr>
-            <th>שם</th>
-            <th>צוות</th>
-            <th>ימים בבסיס</th>
-            <th>ימים בחוץ</th>
-            <th>איזון</th>
-            <th>היעדרויות</th>
-          </tr>
-        </thead>
-        <tbody id="dashboardBody"></tbody>
-      </table>
+      <div id="dashboardContent"></div>
     </div>
   </section>
 </main>
@@ -482,6 +718,10 @@ input:focus, select:focus { border-color: var(--accent); }
   <div class="modal">
     <h3 id="editMemberTitle">עריכת חבר צוות</h3>
     <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.5rem">
+      <label style="font-size:0.8125rem;display:flex;align-items:center;gap:0.5rem">
+        <input type="checkbox" id="editDrafted" checked>
+        מגויס
+      </label>
       <label style="font-size:0.8125rem">
         ימים קודמים בבסיס
         <input type="number" id="editPriorBase" min="0" value="0" style="width:100%;margin-top:0.25rem">
@@ -490,7 +730,7 @@ input:focus, select:focus { border-color: var(--accent); }
         ימים קודמים בחוץ
         <input type="number" id="editPriorAway" min="0" value="0" style="width:100%;margin-top:0.25rem">
       </label>
-      <p style="font-size:0.6875rem;color:var(--text-dim)">ימים מלפני השימוש בכלי הזה. מתווספים לסכום התורנות לצורך מעקב הוגנות.</p>
+      <p style="font-size:0.6875rem;color:var(--text-dim)">ימים מלפני השימוש בכלי הזה. מתווספים לסכום התורנות לצורך מעקב.</p>
     </div>
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closeEditMember()">ביטול</button>
@@ -509,6 +749,11 @@ input:focus, select:focus { border-color: var(--accent); }
       <button class="btn-danger" onclick="closeConfirm(true)">אישור</button>
     </div>
   </div>
+</div>
+
+<!-- Day Detail Modal -->
+<div class="day-detail-overlay" id="dayDetailOverlay" onclick="if(event.target===this)closeDayDetail()">
+  <div class="day-detail-modal" id="dayDetailModal"></div>
 </div>
 
 <script>
@@ -530,12 +775,15 @@ let state = {
     startDate: toDateStr(new Date()),
     startsAwayIndex: 2
   },
+  viewMode: 'month', // 'month' | '30' | '90'
   minCoverage: 4,
   requests: [],   // { id, personId, type, startDate, endDate, reason }
   swaps: [],      // { id, startDate, endDate, offPersonId, onPersonId }
+  extensions: [], // { id, teamIndex, startDate, endDate }
   nextPersonId: 1,
   nextRequestId: 1,
-  nextSwapId: 1
+  nextSwapId: 1,
+  nextExtensionId: 1
 };
 
 let calendarOffset = 0; // months offset from current
@@ -551,6 +799,15 @@ function save() {
   }
 }
 
+function migrateState() {
+  state.teams.forEach(t => t.members.forEach(m => {
+    if (m.drafted === undefined) m.drafted = true;
+  }));
+  if (!Array.isArray(state.extensions)) state.extensions = [];
+  if (!state.nextExtensionId) state.nextExtensionId = 1;
+  if (!state.viewMode || !['month', '30', '90'].includes(state.viewMode)) state.viewMode = 'month';
+}
+
 function load() {
   try {
     const stored = localStorage.getItem('baseDaysScheduler');
@@ -558,6 +815,7 @@ function load() {
       const parsed = JSON.parse(stored);
       if (parsed && parsed.teams && Array.isArray(parsed.teams)) {
         state = { ...state, ...parsed };
+        migrateState();
       } else {
         showNotification('נתונים שמורים לא תקינים. מתחיל מחדש.', 'warning');
       }
@@ -590,6 +848,7 @@ function importData(event) {
       const ok = await showConfirm('ייבוא נתונים', 'פעולה זו תדרוס את כל הנתונים הנוכחיים. להמשיך?');
       if (!ok) return;
       state = { ...state, ...data };
+      migrateState();
       save();
       renderAll();
       showNotification('הנתונים יובאו בהצלחה.', 'info');
@@ -646,6 +905,7 @@ function openEditMember(personId, teamIndex) {
   editMemberId = personId;
   editMemberTeam = teamIndex;
   document.getElementById('editMemberTitle').textContent = member.name;
+  document.getElementById('editDrafted').checked = member.drafted !== false;
   document.getElementById('editPriorBase').value = member.priorBaseDays || 0;
   document.getElementById('editPriorAway').value = member.priorAwayDays || 0;
   document.getElementById('editMemberModal').classList.add('active');
@@ -661,6 +921,7 @@ function saveEditMember() {
   if (editMemberId === null || editMemberTeam === null) return;
   const member = state.teams[editMemberTeam].members.find(m => m.id === editMemberId);
   if (!member) return;
+  member.drafted = document.getElementById('editDrafted').checked;
   member.priorBaseDays = Math.max(0, parseInt(document.getElementById('editPriorBase').value) || 0);
   member.priorAwayDays = Math.max(0, parseInt(document.getElementById('editPriorAway').value) || 0);
   save();
@@ -716,7 +977,7 @@ function renderTeams() {
       <ul class="member-list" id="memberList-${ti}">
         ${team.members.map(m => `
           <li class="member-item" draggable="true" data-person-id="${m.id}" data-team="${ti}">
-            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer">${esc(m.name)} <span class="member-days">${m.baseDays || 0} ימים בבסיס</span></span>
+            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer;${m.drafted === false ? 'opacity:0.5' : ''}">${esc(m.name)}${m.drafted === false ? ' <span class="member-days">(משוחרר)</span>' : ` <span class="member-days">${m.baseDays || 0} ימים בבסיס</span>`}</span>
             <span class="member-actions">
               <select class="move-select" onchange="moveMember(${m.id}, ${ti}, parseInt(this.value)); this.selectedIndex=0;">
                 <option value="">העבר...</option>
@@ -753,7 +1014,8 @@ function addMember(teamIndex) {
     baseDays: 0,
     awayDays: 0,
     priorBaseDays: 0,
-    priorAwayDays: 0
+    priorAwayDays: 0,
+    drafted: true
   });
   input.value = '';
   save();
@@ -853,6 +1115,11 @@ function getAwayTeamForDate(dateStr) {
 }
 
 function getEffectiveStatus(personId, dateStr) {
+  // Non-drafted members are always away (excluded from rotation)
+  const member = findMember(personId);
+  if (!member) return 'away';
+  if (member.drafted === false) return 'away';
+
   // Check swaps first (most specific)
   const swap = state.swaps.find(s =>
     dateStr >= s.startDate && dateStr <= s.endDate &&
@@ -871,9 +1138,10 @@ function getEffectiveStatus(personId, dateStr) {
   );
   if (blackout) return 'away';
 
+  // Check team extensions (team stays on base past rotation)
+  if (getExtensionsForDate(dateStr, member.teamIndex).length > 0) return 'on-base';
+
   // Default: follow team rotation
-  const member = findMember(personId);
-  if (!member) return 'away';
   const awayTeam = getAwayTeamForDate(dateStr);
   return member.teamIndex === awayTeam ? 'away' : 'on-base';
 }
@@ -889,6 +1157,7 @@ function findMember(personId) {
 function getOnBaseCount(dateStr) {
   let count = 0;
   getAllMembers().forEach(m => {
+    if (m.drafted === false) return;
     if (getEffectiveStatus(m.id, dateStr) === 'on-base') count++;
   });
   return count;
@@ -912,18 +1181,244 @@ function calendarNav(dir) {
   renderCalendar();
 }
 
+function setViewMode(mode) {
+  state.viewMode = mode;
+  calendarOffset = 0;
+  save();
+  renderCalendar();
+}
+
+function renderViewModeToggle() {
+  const toggle = document.getElementById('viewModeToggle');
+  if (!toggle) return;
+  const modes = [
+    { key: '30', label: '30' },
+    { key: 'month', label: 'חודש' },
+    { key: '90', label: '90' }
+  ];
+  toggle.innerHTML = modes.map(m =>
+    `<button class="${state.viewMode === m.key ? 'active' : ''}" onclick="setViewMode('${m.key}')">${m.label}</button>`
+  ).join('');
+}
+
+/** Get all people and their status for a given date */
+function getDayRoster(dateStr) {
+  const allMembers = getAllMembers().filter(m => m.drafted !== false);
+  const onBase = [];
+  const atHome = [];
+
+  allMembers.forEach(m => {
+    const status = getEffectiveStatus(m.id, dateStr);
+    const person = {
+      id: m.id,
+      name: m.name,
+      teamIndex: m.teamIndex,
+      teamName: m.teamName
+    };
+
+    // Check for special reasons
+    const blackout = state.requests.find(r =>
+      r.personId === m.id && r.type === 'blackout' &&
+      dateStr >= r.startDate && dateStr <= r.endDate
+    );
+    const swap = state.swaps.find(s =>
+      dateStr >= s.startDate && dateStr <= s.endDate &&
+      (s.offPersonId === m.id || s.onPersonId === m.id)
+    );
+
+    if (blackout) {
+      const reasonMap = { 'sick': 'מחלה', 'day-job': 'עבודה', 'personal': 'אישי', 'other': 'אחר' };
+      person.reason = reasonMap[blackout.reason] || 'חסימה';
+    }
+    if (swap) {
+      person.reason = 'החלפה';
+    }
+
+    if (status === 'on-base') onBase.push(person);
+    else atHome.push(person);
+  });
+
+  return { onBase, atHome };
+}
+
+/** Render the today status panel at the top of schedule */
+function renderTodayStatus() {
+  const panel = document.getElementById('todayStatusPanel');
+  if (!panel) return;
+  if (getTotalPeople() === 0) {
+    panel.innerHTML = '';
+    return;
+  }
+
+  const todayStr = toDateStr(new Date());
+  const { onBase, atHome } = getDayRoster(todayStr);
+  const teamLetters = ['a', 'b', 'c'];
+
+  panel.innerHTML = `
+    <div class="status-column on-base">
+      <h3>🏢 בבסיס היום</h3>
+      <div class="status-count">${onBase.length}</div>
+      <ul class="status-people-list">
+        ${onBase.map(p => `
+          <li class="status-person">
+            <span class="team-dot" data-team="${p.teamIndex}"></span>
+            <span class="person-name">${esc(p.name)}</span>
+            <span class="person-team">${esc(p.teamName)}</span>
+            ${p.reason ? `<span class="person-reason">${p.reason}</span>` : ''}
+          </li>
+        `).join('')}
+        ${onBase.length === 0 ? '<li style="color:var(--text-dim);font-size:0.8125rem;padding:0.375rem">אין אף אחד בבסיס</li>' : ''}
+      </ul>
+    </div>
+    <div class="status-column at-home">
+      <h3>🏠 בבית היום</h3>
+      <div class="status-count">${atHome.length}</div>
+      <ul class="status-people-list">
+        ${atHome.map(p => `
+          <li class="status-person">
+            <span class="team-dot" data-team="${p.teamIndex}"></span>
+            <span class="person-name">${esc(p.name)}</span>
+            <span class="person-team">${esc(p.teamName)}</span>
+            ${p.reason ? `<span class="person-reason">${p.reason}</span>` : ''}
+          </li>
+        `).join('')}
+        ${atHome.length === 0 ? '<li style="color:var(--text-dim);font-size:0.8125rem;padding:0.375rem">כולם בבסיס</li>' : ''}
+      </ul>
+    </div>
+  `;
+}
+
+/** Open a detail modal for a specific day */
+function openDayDetail(dateStr) {
+  const { onBase, atHome } = getDayRoster(dateStr);
+  const date = new Date(dateStr + 'T00:00:00');
+  const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  const formattedDate = `${dayNames[date.getDay()]}, ${date.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+  const modal = document.getElementById('dayDetailModal');
+  modal.innerHTML = `
+    <h3>
+      <span>📅 ${formattedDate}</span>
+      <button class="btn-ghost btn-sm" onclick="closeDayDetail()">✕</button>
+    </h3>
+
+    <div class="day-detail-section on-base">
+      <h4>🏢 בבסיס (${onBase.length})</h4>
+      ${onBase.map(p => `
+        <div class="day-detail-person">
+          <span class="team-dot" data-team="${p.teamIndex}" style="background:${TEAM_COLORS[p.teamIndex]}"></span>
+          <span class="person-info">
+            <div>${esc(p.name)}</div>
+            <div class="team-name">${esc(p.teamName)}</div>
+          </span>
+          ${p.reason ? `<span class="person-reason" style="font-size:0.6875rem;padding:0.125rem 0.5rem;border-radius:999px;background:rgba(91,141,239,0.2);color:var(--accent)">${p.reason}</span>` : ''}
+        </div>
+      `).join('')}
+      ${onBase.length === 0 ? '<p style="color:var(--text-dim);font-size:0.8125rem">אין אף אחד בבסיס</p>' : ''}
+    </div>
+
+    <div class="day-detail-section at-home">
+      <h4>🏠 בבית (${atHome.length})</h4>
+      ${atHome.map(p => `
+        <div class="day-detail-person">
+          <span class="team-dot" data-team="${p.teamIndex}" style="background:${TEAM_COLORS[p.teamIndex]}"></span>
+          <span class="person-info">
+            <div>${esc(p.name)}</div>
+            <div class="team-name">${esc(p.teamName)}</div>
+          </span>
+          ${p.reason ? `<span class="person-reason" style="font-size:0.6875rem;padding:0.125rem 0.5rem;border-radius:999px;background:rgba(245,158,11,0.2);color:var(--warning)">${p.reason}</span>` : ''}
+        </div>
+      `).join('')}
+      ${atHome.length === 0 ? '<p style="color:var(--text-dim);font-size:0.8125rem">כולם בבסיס</p>' : ''}
+    </div>
+  `;
+
+  document.getElementById('dayDetailOverlay').classList.add('active');
+}
+
+function closeDayDetail() {
+  document.getElementById('dayDetailOverlay').classList.remove('active');
+}
+
 function renderCalendar() {
+  renderTodayStatus();
+  renderViewModeToggle();
+
   const now = new Date();
-  const viewDate = new Date(now.getFullYear(), now.getMonth() + calendarOffset, 1);
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-  document.getElementById('calendarTitle').textContent =
-    viewDate.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+  const container = document.getElementById('calendarGrid');
+  container.innerHTML = '';
 
-  const grid = document.getElementById('calendarGrid');
-  grid.innerHTML = '';
+  const warnings = [];
 
+  if (state.viewMode === 'month') {
+    // Single month mode — same as original grid behavior
+    const viewDate = new Date(now.getFullYear(), now.getMonth() + calendarOffset, 1);
+    document.getElementById('calendarTitle').textContent =
+      viewDate.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+
+    const monthGrid = document.createElement('div');
+    monthGrid.className = 'calendar-grid';
+    container.appendChild(monthGrid);
+    renderMonthGrid(monthGrid, viewDate.getFullYear(), viewDate.getMonth(), null, null, today, warnings);
+  } else {
+    // Multi-day window mode (30 or 90 days)
+    const windowDays = state.viewMode === '30' ? 30 : 90;
+    // Lookback = min(daysOffBase * 3, floor(windowDays / 2)) — cap ensures today is in window
+    const lookback = Math.min(state.rotation.daysOffBase * 3, Math.floor(windowDays / 2));
+
+    // Clamp day to target month's max to avoid overflow (e.g., Mar 31 → Feb 28, not Mar 3)
+    const targetMonth = now.getMonth() + calendarOffset;
+    const daysInTarget = new Date(now.getFullYear(), targetMonth + 1, 0).getDate();
+    const clampedDay = Math.min(now.getDate(), daysInTarget);
+    const startDate = new Date(now.getFullYear(), targetMonth, clampedDay - lookback);
+    startDate.setHours(0, 0, 0, 0);
+
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + windowDays - 1);
+    endDate.setHours(0, 0, 0, 0);
+
+    document.getElementById('calendarTitle').textContent =
+      `${startDate.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' })} — ${endDate.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+    // Iterate over each month in the range
+    let cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+    const endMonth = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0);
+
+    while (cursor <= endMonth) {
+      const mYear = cursor.getFullYear();
+      const mMonth = cursor.getMonth();
+      const daysInMonth = new Date(mYear, mMonth + 1, 0).getDate();
+
+      // Clip to window range
+      const clipStart = (mYear === startDate.getFullYear() && mMonth === startDate.getMonth()) ? startDate.getDate() : 1;
+      const clipEnd = (mYear === endDate.getFullYear() && mMonth === endDate.getMonth()) ? endDate.getDate() : daysInMonth;
+
+      if (clipStart <= clipEnd) {
+        // Month label
+        const label = document.createElement('div');
+        label.className = 'month-section-title';
+        label.textContent = new Date(mYear, mMonth, 1).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+        container.appendChild(label);
+
+        const monthGrid = document.createElement('div');
+        monthGrid.className = 'calendar-grid';
+        container.appendChild(monthGrid);
+
+        renderMonthGrid(monthGrid, mYear, mMonth, clipStart, clipEnd, today, warnings);
+      }
+
+      cursor = new Date(mYear, mMonth + 1, 1);
+    }
+  }
+
+  renderCoverageWarnings(warnings);
+}
+
+/** Render a single month grid. clipStart/clipEnd (day numbers) limit which days are real cells; null = full month. */
+function renderMonthGrid(grid, year, month, clipStart, clipEnd, today, warnings) {
   // Day headers
   ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].forEach(d => {
     const el = document.createElement('div');
@@ -934,38 +1429,33 @@ function renderCalendar() {
 
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const dayStart = clipStart || 1;
+  const dayEnd = clipEnd || daysInMonth;
 
-  // Check history boundary: 3 weeks ago
-  const historyLimit = new Date(today);
-  historyLimit.setDate(historyLimit.getDate() - 21);
-
-  // Empty cells before first day
+  // Empty cells before first day of month
   for (let i = 0; i < firstDay; i++) {
     const el = document.createElement('div');
     el.className = 'cal-day empty';
     grid.appendChild(el);
   }
 
-  const warnings = [];
-
   for (let day = 1; day <= daysInMonth; day++) {
-    const date = new Date(year, month, day);
-    const dateStr = toDateStr(date);
-    const isToday = date.getTime() === today.getTime();
-    const isHistory = date < today;
-    const isTooOld = date < historyLimit;
-
-    if (isTooOld) {
+    // Days outside clip range render as empty
+    if (day < dayStart || day > dayEnd) {
       const el = document.createElement('div');
       el.className = 'cal-day empty';
       grid.appendChild(el);
       continue;
     }
 
+    const date = new Date(year, month, day);
+    const dateStr = toDateStr(date);
+    const isToday = date.getTime() === today.getTime();
+    const isHistory = date < today;
+
     const awayTeam = getAwayTeamForDate(dateStr);
-    const onBaseCount = getOnBaseCount(dateStr);
+    const { onBase, atHome } = getDayRoster(dateStr);
+    const onBaseCount = onBase.length;
     const belowMin = onBaseCount < state.minCoverage && getTotalPeople() > 0;
 
     if (belowMin) {
@@ -977,8 +1467,11 @@ function renderCalendar() {
       (isHistory ? ' history' : '') +
       (isToday ? ' today' : '') +
       (belowMin ? ' warning' : '');
+    el.onclick = function(e) {
+      if (e.target.tagName === 'BUTTON') return;
+      openDayDetail(dateStr);
+    };
 
-    // Check for requests/swaps on this day — distinguish blackouts from preferences
     const hasBlackouts = state.requests.some(r => r.type === 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
     const hasPreferences = state.requests.some(r => r.type !== 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
     const hasSwaps = state.swaps.some(s => dateStr >= s.startDate && dateStr <= s.endDate);
@@ -988,21 +1481,43 @@ function renderCalendar() {
     if (hasPreferences) icons += '★';
     if (hasSwaps) icons += '↔';
 
-    // Show effective on-base count (reflects swaps/blackouts, not just team rotation)
     const countColor = belowMin ? 'var(--warning)' : 'var(--text-dim)';
+
+    const dayExtensions = getExtensionsForDate(dateStr);
+    const hasExtension = dayExtensions.length > 0;
+
+    const nextDateStr = toDateStr(new Date(year, month, day + 1));
+    const nextAwayTeam = getAwayTeamForDate(nextDateStr);
+    const isRotationBoundary = !isHistory && awayTeam !== nextAwayTeam;
+
+    const onBasePips = onBase.map(p =>
+      `<span class="cal-person-name" data-team="${p.teamIndex}" title="${esc(p.name)} - ${esc(p.teamName)}">${esc(p.name.split(' ')[0])}</span>`
+    ).join('');
+
+    const atHomePips = atHome.slice(0, 4).map(p =>
+      `<span class="cal-person-name away" data-team="${p.teamIndex}" title="${esc(p.name)} - ${esc(p.teamName)} (בבית)">${esc(p.name.split(' ')[0])}</span>`
+    ).join('') + (atHome.length > 4 ? `<span style="font-size:0.5rem;color:var(--text-dim)">+${atHome.length - 4}</span>` : '');
 
     el.innerHTML = `
       <div class="cal-day-num">${day} <span style="font-size:0.5625rem;color:${countColor};font-weight:400">${onBaseCount} בבסיס</span></div>
-      ${state.teams.map((t, i) => {
-        const isAway = i === awayTeam;
-        return `<div class="cal-team-badge ${isAway ? 'away' : 'on-base'}" data-team="${i}">${esc(t.name)}</div>`;
-      }).join('')}
+      <div class="cal-people-section">
+        ${onBasePips ? `<div class="section-label" style="color:var(--success)">בבסיס</div><div>${onBasePips}</div>` : ''}
+        ${atHomePips ? `<div class="section-label" style="color:var(--warning);margin-top:2px">בבית</div><div>${atHomePips}</div>` : ''}
+      </div>
       ${icons ? `<div class="cal-icons">${icons}</div>` : ''}
+      ${hasExtension ? `<div style="margin-top:2px">${dayExtensions.map(e =>
+        `<button class="btn-sm btn-danger" style="font-size:0.5rem;padding:1px 4px" onclick="removeExtension(${e.id})">✕ הארכה ${esc(state.teams[e.teamIndex].name)}</button>`
+      ).join(' ')}</div>` : ''}
+      ${isRotationBoundary ? `<div style="margin-top:2px">
+        <button class="btn-sm" style="font-size:0.5rem;padding:1px 4px;background:${TEAM_COLORS[nextAwayTeam]}" onclick="extendTeam(${nextAwayTeam}, '${nextDateStr}', 1)">הארך ${esc(state.teams[nextAwayTeam].name)} +1</button>
+        <button class="btn-sm" style="font-size:0.5rem;padding:1px 4px;background:${TEAM_COLORS[nextAwayTeam]}" onclick="extendTeam(${nextAwayTeam}, '${nextDateStr}', 2)">+2</button>
+      </div>` : ''}
     `;
     grid.appendChild(el);
   }
+}
 
-  // Render coverage warnings
+function renderCoverageWarnings(warnings) {
   const warningsEl = document.getElementById('coverageWarnings');
   if (warnings.length > 0) {
     warningsEl.innerHTML = `<div class="alert alert-warning">
@@ -1018,7 +1533,7 @@ function renderCalendar() {
 // === Requests ===
 
 function populatePersonSelects() {
-  const members = getAllMembers();
+  const members = getAllMembers().filter(m => m.drafted !== false);
   const options = members.map(m =>
     `<option value="${m.id}">${esc(m.name)} (${esc(m.teamName)})</option>`
   ).join('');
@@ -1119,6 +1634,7 @@ function checkSwapSuggestions() {
       // Prefer those who requested to be on base for this date
       const awayTeam = getAwayTeamForDate(dateStr);
       const candidates = state.teams[awayTeam].members.filter(m =>
+        m.drafted !== false &&
         getEffectiveStatus(m.id, dateStr) === 'away' &&
         !state.requests.some(r => r.personId === m.id && r.type === 'blackout' &&
           dateStr >= r.startDate && dateStr <= r.endDate)
@@ -1167,6 +1683,7 @@ function checkSwapSuggestions() {
 async function suggestSwap(dateStr, onPersonId) {
   // Find someone on base who could go off (most base days for fairness)
   const onBase = getAllMembers().filter(m =>
+    m.drafted !== false &&
     getEffectiveStatus(m.id, dateStr) === 'on-base'
   ).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
 
@@ -1237,12 +1754,13 @@ function executeSwap() {
 
 function recalculateDays() {
   // Start from prior (historical) days, then add rotation-computed days
+  // Skip non-drafted members entirely — their counts are frozen
   state.teams.forEach(t => t.members.forEach(m => {
+    if (m.drafted === false) return;
     m.baseDays = m.priorBaseDays || 0;
     m.awayDays = m.priorAwayDays || 0;
   }));
 
-  // Count over past 90 days + future scheduled
   const today = new Date();
   const start = new Date(today);
   start.setDate(start.getDate() - 90);
@@ -1250,6 +1768,7 @@ function recalculateDays() {
   for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
     const dateStr = toDateStr(d);
     getAllMembers().forEach(m => {
+      if (m.drafted === false) return;
       const member = state.teams[m.teamIndex].members.find(x => x.id === m.id);
       if (!member) return;
       const status = getEffectiveStatus(m.id, dateStr);
@@ -1263,44 +1782,112 @@ function recalculateDays() {
 function renderDashboard() {
   recalculateDays();
 
-  const members = getAllMembers().sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
-  const maxDays = Math.max(...members.map(m => m.baseDays || 0), 1);
-  const tbody = document.getElementById('dashboardBody');
+  const allMembers = getAllMembers();
+  const drafted = allMembers.filter(m => m.drafted !== false).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
+  const nonDrafted = allMembers.filter(m => m.drafted === false).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
 
-  if (members.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-dim)">אין חברי צוות עדיין.</td></tr>';
+  // Summary cards
+  const cardsEl = document.getElementById('dashboardCards');
+  const avgBase = drafted.length > 0 ? Math.round(drafted.reduce((s, m) => s + (m.baseDays || 0), 0) / drafted.length) : 0;
+  const avgAway = drafted.length > 0 ? Math.round(drafted.reduce((s, m) => s + (m.awayDays || 0), 0) / drafted.length) : 0;
+
+  cardsEl.innerHTML = `
+    <div class="card" style="text-align:center">
+      <div style="font-size:0.75rem;color:var(--text-dim)">מגויסים</div>
+      <div style="font-size:1.5rem;font-weight:700">${drafted.length}</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:0.75rem;color:var(--text-dim)">ממוצע בבסיס</div>
+      <div style="font-size:1.5rem;font-weight:700">${avgBase} <span style="font-size:0.75rem;font-weight:400">ימים</span></div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:0.75rem;color:var(--text-dim)">ממוצע בחוץ</div>
+      <div style="font-size:1.5rem;font-weight:700">${avgAway} <span style="font-size:0.75rem;font-weight:400">ימים</span></div>
+    </div>
+  `;
+
+  const contentEl = document.getElementById('dashboardContent');
+
+  if (allMembers.length === 0) {
+    contentEl.innerHTML = '<p style="color:var(--text-dim)">אין חברי צוות עדיין.</p>';
     return;
   }
 
-  // Gather absence reasons per person
-  const reasonsByPerson = {};
-  state.requests.forEach(r => {
-    if (!reasonsByPerson[r.personId]) reasonsByPerson[r.personId] = [];
-    const reasonMap = { 'sick': 'מחלה', 'day-job': 'עבודה אזרחית', 'personal': 'העדפה אישית', 'other': 'אחר' };
-    const label = reasonMap[r.reason] || r.reason;
-    if (!reasonsByPerson[r.personId].includes(label)) {
-      reasonsByPerson[r.personId].push(label);
-    }
+  let html = '';
+
+  // Drafted section
+  if (drafted.length > 0) {
+    html += `<h3 style="color:var(--text-dim);font-size:0.875rem;margin-bottom:0.5rem">מגויסים</h3>
+    <table class="dashboard-table">
+      <thead><tr><th>שם</th><th>צוות</th><th>בבסיס</th><th>בחוץ</th><th>יחס</th></tr></thead>
+      <tbody>${drafted.map(m => {
+        const total = (m.baseDays || 0) + (m.awayDays || 0);
+        const pct = total > 0 ? ((m.baseDays || 0) / total * 100).toFixed(0) : 0;
+        const teamColor = TEAM_COLORS[m.teamIndex];
+        return `<tr>
+          <td>${esc(m.name)}</td>
+          <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
+          <td>${m.baseDays || 0}</td>
+          <td>${m.awayDays || 0}</td>
+          <td><div class="bar-container"><div class="bar-fill" style="width:${pct}%;background:${teamColor}"></div></div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  // Non-drafted section
+  if (nonDrafted.length > 0) {
+    html += `<h3 style="color:var(--text-dim);font-size:0.875rem;margin:1.5rem 0 0.5rem">משוחררים</h3>
+    <table class="dashboard-table">
+      <thead><tr><th>שם</th><th>צוות</th><th>בבסיס</th><th>בחוץ</th><th>סה״כ שרת</th></tr></thead>
+      <tbody>${nonDrafted.map(m => {
+        const total = (m.baseDays || 0) + (m.awayDays || 0);
+        const teamColor = TEAM_COLORS[m.teamIndex];
+        return `<tr style="opacity:0.7">
+          <td>${esc(m.name)}</td>
+          <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
+          <td>${m.baseDays || 0}</td>
+          <td>${m.awayDays || 0}</td>
+          <td>${total} ימים</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  contentEl.innerHTML = html;
+}
+
+function getExtensionsForDate(dateStr, teamIndex) {
+  return state.extensions.filter(e =>
+    dateStr >= e.startDate && dateStr <= e.endDate &&
+    (teamIndex === undefined || e.teamIndex === teamIndex)
+  );
+}
+
+// === Extensions ===
+
+function extendTeam(teamIndex, startDateStr, numDays) {
+  const start = new Date(startDateStr + 'T00:00:00');
+  const end = new Date(start);
+  end.setDate(end.getDate() + numDays - 1);
+  const endDateStr = toDateStr(end);
+
+  state.extensions.push({
+    id: state.nextExtensionId++,
+    teamIndex,
+    startDate: startDateStr,
+    endDate: endDateStr
   });
+  save();
+  renderCalendar();
+  showNotification(`הארכה של ${state.teams[teamIndex].name} ב-${numDays} ימים.`, 'info');
+}
 
-  tbody.innerHTML = members.map(m => {
-    const pct = ((m.baseDays || 0) / maxDays * 100).toFixed(0);
-    const reasons = reasonsByPerson[m.id] || [];
-    const teamColor = TEAM_COLORS[m.teamIndex];
-
-    return `<tr>
-      <td>${esc(m.name)}</td>
-      <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
-      <td>${m.baseDays || 0}</td>
-      <td>${m.awayDays || 0}</td>
-      <td>
-        <div class="bar-container">
-          <div class="bar-fill" style="width:${pct}%;background:${teamColor}"></div>
-        </div>
-      </td>
-      <td>${reasons.length > 0 ? reasons.map(r => `<span class="badge" style="background:var(--surface2);border:1px solid var(--border)">${r}</span>`).join(' ') : '—'}</td>
-    </tr>`;
-  }).join('');
+function removeExtension(extId) {
+  state.extensions = state.extensions.filter(e => e.id !== extId);
+  save();
+  renderCalendar();
+  showNotification('ההארכה הוסרה.', 'info');
 }
 
 // === Render All ===
