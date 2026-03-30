@@ -915,12 +915,14 @@ function renderCalendar() {
       (isToday ? ' today' : '') +
       (belowMin ? ' warning' : '');
 
-    // Check for requests/swaps on this day
-    const hasRequests = state.requests.some(r => dateStr >= r.startDate && dateStr <= r.endDate);
+    // Check for requests/swaps on this day — distinguish blackouts from preferences
+    const hasBlackouts = state.requests.some(r => r.type === 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
+    const hasPreferences = state.requests.some(r => r.type !== 'blackout' && dateStr >= r.startDate && dateStr <= r.endDate);
     const hasSwaps = state.swaps.some(s => s.date === dateStr);
 
     let icons = '';
-    if (hasRequests) icons += '⚠';
+    if (hasBlackouts) icons += '🚫';
+    if (hasPreferences) icons += '★';
     if (hasSwaps) icons += '↔';
 
     // Show effective on-base count (reflects swaps/blackouts, not just team rotation)
@@ -1050,12 +1052,19 @@ function checkSwapSuggestions() {
     const onBaseCount = getOnBaseCount(dateStr);
     if (onBaseCount < state.minCoverage) {
       // Find away-team members available to swap in (away due to rotation, not blackout/swap)
+      // Prefer those who requested to be on base for this date
       const awayTeam = getAwayTeamForDate(dateStr);
       const candidates = state.teams[awayTeam].members.filter(m =>
         getEffectiveStatus(m.id, dateStr) === 'away' &&
         !state.requests.some(r => r.personId === m.id && r.type === 'blackout' &&
           dateStr >= r.startDate && dateStr <= r.endDate)
-      );
+      ).sort((a, b) => {
+        const aPref = state.requests.some(r => r.personId === a.id && r.type === 'prefer-on' &&
+          dateStr >= r.startDate && dateStr <= r.endDate) ? -1 : 0;
+        const bPref = state.requests.some(r => r.personId === b.id && r.type === 'prefer-on' &&
+          dateStr >= r.startDate && dateStr <= r.endDate) ? -1 : 0;
+        return aPref - bPref;
+      });
 
       if (candidates.length > 0) {
         suggestions.push({
