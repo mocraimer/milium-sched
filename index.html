@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base Days Rotation Scheduler</title>
+<style>
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3347;
+  --text: #e1e4ed;
+  --text-dim: #8b90a5;
+  --accent: #5b8def;
+  --accent-hover: #4a7de0;
+  --team-a: #4ade80;
+  --team-b: #60a5fa;
+  --team-c: #f59e0b;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --success: #4ade80;
+  --radius: 8px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* === Layout === */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+header h1 { font-size: 1.25rem; font-weight: 600; }
+
+nav { display: flex; gap: 0.25rem; }
+
+nav button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.15s;
+}
+
+nav button:hover { color: var(--text); background: var(--surface2); }
+nav button.active { color: var(--accent); background: var(--surface2); border-color: var(--accent); }
+
+.header-actions { display: flex; gap: 0.5rem; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+section { display: none; }
+section.active { display: block; }
+
+/* === Components === */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+.card h3 { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text-dim); }
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  transition: background 0.15s;
+}
+
+button:hover { background: var(--accent-hover); }
+
+.btn-sm { padding: 0.25rem 0.625rem; font-size: 0.75rem; }
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: #dc2626; }
+.btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); background: var(--surface2); }
+.btn-warning { background: var(--warning); color: #000; }
+
+input, select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+input:focus, select:focus { border-color: var(--accent); }
+
+.inline-form { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.alert-warning { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--warning); }
+.alert-info { background: rgba(91,141,239,0.15); border: 1px solid rgba(91,141,239,0.3); color: var(--accent); }
+
+/* === Teams Section === */
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.team-card { position: relative; }
+
+.team-card[data-team="0"] { border-top: 3px solid var(--team-a); }
+.team-card[data-team="1"] { border-top: 3px solid var(--team-b); }
+.team-card[data-team="2"] { border-top: 3px solid var(--team-c); }
+
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.team-name-input {
+  font-size: 1rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  width: 160px;
+}
+
+.team-name-input:focus { border-color: var(--accent); background: var(--surface2); }
+
+.member-list { list-style: none; min-height: 40px; }
+
+.member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.375rem 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.25rem;
+  background: var(--surface2);
+  cursor: grab;
+  font-size: 0.8125rem;
+}
+
+.member-item:hover { background: var(--border); }
+
+.member-item .member-days {
+  font-size: 0.6875rem;
+  color: var(--text-dim);
+  margin-left: 0.5rem;
+}
+
+.member-actions { display: flex; gap: 0.25rem; align-items: center; }
+
+.move-select {
+  padding: 0.125rem 0.25rem;
+  font-size: 0.6875rem;
+  width: auto;
+}
+
+/* === Calendar === */
+.calendar-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-header {
+  text-align: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 0.5rem;
+}
+
+.cal-day {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.375rem;
+  min-height: 70px;
+  font-size: 0.6875rem;
+  position: relative;
+}
+
+.cal-day.empty { background: transparent; border-color: transparent; }
+.cal-day.history { opacity: 0.6; }
+.cal-day.today { border-color: var(--accent); border-width: 2px; }
+.cal-day.warning { border-color: var(--warning); }
+
+.cal-day-num {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.cal-team-badge {
+  display: inline-block;
+  padding: 0.0625rem 0.3rem;
+  border-radius: 3px;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  margin-bottom: 0.125rem;
+  color: #000;
+}
+
+.cal-team-badge.on-base { opacity: 1; }
+.cal-team-badge.away { opacity: 0.4; text-decoration: line-through; }
+
+.cal-team-badge[data-team="0"] { background: var(--team-a); }
+.cal-team-badge[data-team="1"] { background: var(--team-b); }
+.cal-team-badge[data-team="2"] { background: var(--team-c); }
+
+.cal-icons { position: absolute; top: 2px; right: 4px; font-size: 0.625rem; }
+
+/* === Requests Section === */
+.request-form { margin-bottom: 1rem; }
+.request-list { margin-top: 0.75rem; }
+
+.request-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface2);
+  border-radius: 4px;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.request-item .blackout { color: var(--danger); }
+.request-item .preference { color: var(--accent); }
+
+/* === Dashboard === */
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.dashboard-table th, .dashboard-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-table th {
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.bar-container {
+  width: 100%;
+  height: 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.3s;
+}
+
+/* === Swap Panel === */
+.swap-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+/* === Coverage Warnings === */
+.coverage-warnings { margin-top: 1rem; }
+
+/* === Modal === */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  max-width: 500px;
+  width: 90%;
+}
+
+.modal h3 { margin-bottom: 1rem; }
+.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Base Days Rotation Scheduler</h1>
+  <nav>
+    <button class="active" onclick="showSection('teams')">Teams</button>
+    <button onclick="showSection('schedule')">Schedule</button>
+    <button onclick="showSection('requests')">Requests</button>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-ghost btn-sm" onclick="exportData()">Export</button>
+    <button class="btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TEAMS SECTION ==================== -->
+  <section id="sec-teams" class="active">
+    <div id="balance-alert"></div>
+    <div class="teams-grid" id="teamsGrid"></div>
+  </section>
+
+  <!-- ==================== SCHEDULE SECTION ==================== -->
+  <section id="sec-schedule">
+    <div class="card">
+      <h2>Rotation Configuration</h2>
+      <div class="inline-form">
+        <label>Days on base: <input type="number" id="daysOnBase" min="1" max="90" value="14" onchange="updateRotationConfig()"></label>
+        <label>Days off base: <input type="number" id="daysOffBase" min="1" max="90" value="7" onchange="updateRotationConfig()"></label>
+        <label>Start date: <input type="date" id="rotationStart" onchange="updateRotationConfig()"></label>
+        <label>Starts away:
+          <select id="startsAway" onchange="updateRotationConfig()">
+            <!-- Populated dynamically -->
+          </select>
+        </label>
+        <label>Min coverage: <input type="number" id="minCoverage" min="0" max="18" value="4" onchange="updateRotationConfig()"></label>
+      </div>
+    </div>
+
+    <div class="calendar-controls">
+      <button class="btn-ghost btn-sm" onclick="calendarNav(-1)">&larr; Prev</button>
+      <strong id="calendarTitle"></strong>
+      <button class="btn-ghost btn-sm" onclick="calendarNav(1)">Next &rarr;</button>
+    </div>
+
+    <div id="coverageWarnings" class="coverage-warnings"></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </section>
+
+  <!-- ==================== REQUESTS SECTION ==================== -->
+  <section id="sec-requests">
+    <div class="card">
+      <h2>Add Special Request</h2>
+      <div class="request-form inline-form">
+        <select id="reqPerson">
+          <!-- Populated dynamically -->
+        </select>
+        <select id="reqType">
+          <option value="blackout">Blackout (Hard)</option>
+          <option value="prefer-off">Prefer Off Base</option>
+          <option value="prefer-on">Prefer On Base</option>
+        </select>
+        <input type="date" id="reqStart">
+        <input type="date" id="reqEnd">
+        <select id="reqReason">
+          <option value="sick">Sick</option>
+          <option value="day-job">Day Job</option>
+          <option value="personal">Personal Preference</option>
+          <option value="other">Other</option>
+        </select>
+        <button onclick="addRequest()">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Active Requests</h2>
+      <div id="requestList" class="request-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Manual Swap</h2>
+      <div class="swap-panel">
+        <div class="inline-form">
+          <label>Date: <input type="date" id="swapDate"></label>
+          <label>Off base:
+            <select id="swapOut"><!-- Populated --></select>
+          </label>
+          <label>On base:
+            <select id="swapIn"><!-- Populated --></select>
+          </label>
+          <button onclick="executeSwap()">Swap</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="swapSuggestions"></div>
+  </section>
+
+  <!-- ==================== DASHBOARD SECTION ==================== -->
+  <section id="sec-dashboard">
+    <div class="card">
+      <h2>Fairness Overview</h2>
+      <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:1rem;">
+        Fairness is informational — imbalances from sick days or day jobs are expected and acceptable.
+      </p>
+      <table class="dashboard-table" id="dashboardTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Team</th>
+            <th>Base Days</th>
+            <th>Away Days</th>
+            <th>Balance</th>
+            <th>Absences</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Confirm</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeConfirm(false)">Cancel</button>
+      <button class="btn-danger" onclick="closeConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === Data Model ===
+
+/* Assumes exactly 3 teams rotating: 2 on base, 1 away */
+const TEAM_COUNT = 3;
+const MAX_PEOPLE = 18;
+const TEAM_COLORS = ['var(--team-a)', 'var(--team-b)', 'var(--team-c)'];
+
+let state = {
+  teams: [
+    { name: 'Alpha', members: [] },
+    { name: 'Bravo', members: [] },
+    { name: 'Charlie', members: [] }
+  ],
+  rotation: {
+    daysOnBase: 14,
+    daysOffBase: 7,
+    startDate: new Date().toISOString().slice(0, 10),
+    startsAwayIndex: 2
+  },
+  minCoverage: 4,
+  requests: [],   // { id, personId, type, startDate, endDate, reason }
+  swaps: [],      // { id, date, offPersonId, onPersonId }
+  nextPersonId: 1,
+  nextRequestId: 1,
+  nextSwapId: 1
+};
+
+let calendarOffset = 0; // months offset from current
+let confirmResolver = null;
+
+// === Persistence ===
+
+function save() {
+  try {
+    localStorage.setItem('baseDaysScheduler', JSON.stringify(state));
+  } catch (e) {
+    showNotification('Could not save data. Storage may be full.', 'warning');
+  }
+}
+
+function load() {
+  try {
+    const stored = localStorage.getItem('baseDaysScheduler');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed && parsed.teams && Array.isArray(parsed.teams)) {
+        state = { ...state, ...parsed };
+      } else {
+        showNotification('Stored data was invalid. Starting fresh.', 'warning');
+      }
+    }
+  } catch (e) {
+    showNotification('Could not load saved data. Starting fresh.', 'warning');
+  }
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rotation-schedule-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.teams || !Array.isArray(data.teams) || data.teams.length !== TEAM_COUNT) {
+        showNotification('Invalid file: must contain exactly 3 teams.', 'warning');
+        return;
+      }
+      const ok = await showConfirm('Import Data', 'This will overwrite all current data. Continue?');
+      if (!ok) return;
+      state = { ...state, ...data };
+      save();
+      renderAll();
+      showNotification('Data imported successfully.', 'info');
+    } catch (err) {
+      showNotification('Invalid JSON file. Could not import.', 'warning');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// === Notifications ===
+
+function showNotification(msg, type) {
+  const el = document.createElement('div');
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.style.position = 'fixed';
+  el.style.top = '1rem';
+  el.style.right = '1rem';
+  el.style.zIndex = '200';
+  el.style.maxWidth = '400px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// === Confirm Modal ===
+
+function showConfirm(title, message) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = message;
+    document.getElementById('confirmModal').classList.add('active');
+  });
+}
+
+function closeConfirm(result) {
+  document.getElementById('confirmModal').classList.remove('active');
+  if (confirmResolver) {
+    confirmResolver(result);
+    confirmResolver = null;
+  }
+}
+
+// === Navigation ===
+
+function showSection(name) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelector(`nav button[onclick="showSection('${name}')"]`).classList.add('active');
+
+  if (name === 'schedule') renderCalendar();
+  if (name === 'requests') renderRequests();
+  if (name === 'dashboard') renderDashboard();
+}
+
+// === Teams ===
+
+function getAllMembers() {
+  const members = [];
+  state.teams.forEach((team, ti) => {
+    team.members.forEach(m => members.push({ ...m, teamIndex: ti, teamName: team.name }));
+  });
+  return members;
+}
+
+function getTotalPeople() {
+  return state.teams.reduce((sum, t) => sum + t.members.length, 0);
+}
+
+function renderTeams() {
+  const grid = document.getElementById('teamsGrid');
+  grid.innerHTML = '';
+
+  state.teams.forEach((team, ti) => {
+    const card = document.createElement('div');
+    card.className = 'card team-card';
+    card.dataset.team = ti;
+
+    const otherTeams = state.teams.map((t, i) => i).filter(i => i !== ti);
+
+    card.innerHTML = `
+      <div class="team-header">
+        <input class="team-name-input" value="${esc(team.name)}"
+               onchange="renameTeam(${ti}, this.value)">
+        <span class="badge" style="background:${TEAM_COLORS[ti]};color:#000">${team.members.length} members</span>
+      </div>
+      <ul class="member-list" id="memberList-${ti}">
+        ${team.members.map(m => `
+          <li class="member-item" draggable="true" data-person-id="${m.id}" data-team="${ti}">
+            <span>${esc(m.name)} <span class="member-days">${m.baseDays || 0}d base</span></span>
+            <span class="member-actions">
+              <select class="move-select" onchange="moveMember(${m.id}, ${ti}, parseInt(this.value)); this.selectedIndex=0;">
+                <option value="">Move...</option>
+                ${otherTeams.map(oi => `<option value="${oi}">${esc(state.teams[oi].name)}</option>`).join('')}
+              </select>
+              <button class="btn-sm btn-danger" onclick="removeMember(${m.id}, ${ti})">✕</button>
+            </span>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="inline-form" style="margin-top:0.5rem">
+        <input type="text" placeholder="Add member..." id="addInput-${ti}"
+               onkeydown="if(event.key==='Enter') addMember(${ti})">
+        <button class="btn-sm" onclick="addMember(${ti})" ${getTotalPeople() >= MAX_PEOPLE ? 'disabled' : ''}>Add</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  checkBalance();
+}
+
+function addMember(teamIndex) {
+  const input = document.getElementById('addInput-' + teamIndex);
+  const name = input.value.trim();
+  if (!name) return;
+  if (getTotalPeople() >= MAX_PEOPLE) {
+    showNotification(`Maximum ${MAX_PEOPLE} people reached.`, 'warning');
+    return;
+  }
+  state.teams[teamIndex].members.push({
+    id: state.nextPersonId++,
+    name,
+    baseDays: 0,
+    awayDays: 0
+  });
+  input.value = '';
+  save();
+  renderTeams();
+}
+
+async function removeMember(personId, teamIndex) {
+  const member = state.teams[teamIndex].members.find(m => m.id === personId);
+  if (!member) return;
+  const ok = await showConfirm('Remove Member', `Remove ${member.name} from ${state.teams[teamIndex].name}? Their data will be lost.`);
+  if (!ok) return;
+  state.teams[teamIndex].members = state.teams[teamIndex].members.filter(m => m.id !== personId);
+  // Also remove their requests
+  state.requests = state.requests.filter(r => r.personId !== personId);
+  state.swaps = state.swaps.filter(s => s.offPersonId !== personId && s.onPersonId !== personId);
+  save();
+  renderTeams();
+}
+
+function moveMember(personId, fromTeam, toTeam) {
+  const memberIdx = state.teams[fromTeam].members.findIndex(m => m.id === personId);
+  if (memberIdx === -1) return;
+  // Carry over days — member keeps their cumulative counts
+  const member = state.teams[fromTeam].members.splice(memberIdx, 1)[0];
+  state.teams[toTeam].members.push(member);
+  save();
+  renderTeams();
+}
+
+function renameTeam(index, name) {
+  state.teams[index].name = name.trim() || `Team ${index + 1}`;
+  save();
+  renderAll();
+}
+
+function checkBalance() {
+  const sizes = state.teams.map(t => t.members.length);
+  const max = Math.max(...sizes);
+  const min = Math.min(...sizes);
+  const alertEl = document.getElementById('balance-alert');
+
+  if (max - min > 1 && getTotalPeople() > 0) {
+    const suggestion = [];
+    state.teams.forEach((t, i) => {
+      if (t.members.length === max) suggestion.push(`${t.name} (${t.members.length})`);
+    });
+    alertEl.innerHTML = `<div class="alert alert-warning">
+      Teams are unbalanced. Consider moving members from ${suggestion.join(', ')} to even out rosters.
+    </div>`;
+  } else {
+    alertEl.innerHTML = '';
+  }
+
+  // Warn about empty teams
+  const emptyTeams = state.teams.filter(t => t.members.length === 0);
+  if (emptyTeams.length > 0 && getTotalPeople() > 0) {
+    alertEl.innerHTML += `<div class="alert alert-warning">
+      ${emptyTeams.map(t => t.name).join(', ')} ha${emptyTeams.length > 1 ? 've' : 's'} no members. Coverage will be reduced during rotation.
+    </div>`;
+  }
+}
+
+// === Rotation Engine ===
+
+function updateRotationConfig() {
+  state.rotation.daysOnBase = parseInt(document.getElementById('daysOnBase').value) || 14;
+  state.rotation.daysOffBase = parseInt(document.getElementById('daysOffBase').value) || 7;
+  state.rotation.startDate = document.getElementById('rotationStart').value;
+  state.rotation.startsAwayIndex = parseInt(document.getElementById('startsAway').value);
+  state.minCoverage = parseInt(document.getElementById('minCoverage').value) || 0;
+  save();
+  renderCalendar();
+}
+
+/**
+ * Returns which team is away on a given date.
+ * Rotation cycle: each team takes turns being away.
+ * Cycle length = daysOnBase + daysOffBase (but from perspective of away team, they're off for daysOffBase).
+ *
+ * Actually the rotation works as: the "away" slot rotates among 3 teams.
+ * Each team is away for `daysOffBase` days, then the next team goes away.
+ * So the full cycle = 3 * daysOffBase days.
+ * During any period, 2 teams are on base and 1 is away.
+ */
+function getAwayTeamForDate(dateStr) {
+  const start = new Date(state.rotation.startDate + 'T00:00:00');
+  const target = new Date(dateStr + 'T00:00:00');
+  const diffDays = Math.floor((target - start) / 86400000);
+
+  if (diffDays < 0) {
+    // Before rotation start — extend pattern backwards
+    const cycleDays = state.rotation.daysOffBase * TEAM_COUNT;
+    const normalized = ((diffDays % cycleDays) + cycleDays) % cycleDays;
+    const slotIndex = Math.floor(normalized / state.rotation.daysOffBase);
+    return (state.rotation.startsAwayIndex + slotIndex) % TEAM_COUNT;
+  }
+
+  const cycleDays = state.rotation.daysOffBase * TEAM_COUNT;
+  const dayInCycle = diffDays % cycleDays;
+  const slotIndex = Math.floor(dayInCycle / state.rotation.daysOffBase);
+  return (state.rotation.startsAwayIndex + slotIndex) % TEAM_COUNT;
+}
+
+function getEffectiveStatus(personId, dateStr) {
+  // Check swaps first (most specific)
+  const swap = state.swaps.find(s => s.date === dateStr && (s.offPersonId === personId || s.onPersonId === personId));
+  if (swap) {
+    if (swap.offPersonId === personId) return 'away';
+    if (swap.onPersonId === personId) return 'on-base';
+  }
+
+  // Check blackouts
+  const blackout = state.requests.find(r =>
+    r.personId === personId &&
+    r.type === 'blackout' &&
+    dateStr >= r.startDate && dateStr <= r.endDate
+  );
+  if (blackout) return 'away';
+
+  // Default: follow team rotation
+  const member = findMember(personId);
+  if (!member) return 'away';
+  const awayTeam = getAwayTeamForDate(dateStr);
+  return member.teamIndex === awayTeam ? 'away' : 'on-base';
+}
+
+function findMember(personId) {
+  for (let ti = 0; ti < state.teams.length; ti++) {
+    const m = state.teams[ti].members.find(m => m.id === personId);
+    if (m) return { ...m, teamIndex: ti };
+  }
+  return null;
+}
+
+function getOnBaseCount(dateStr) {
+  let count = 0;
+  getAllMembers().forEach(m => {
+    if (getEffectiveStatus(m.id, dateStr) === 'on-base') count++;
+  });
+  return count;
+}
+
+// === Calendar ===
+
+function populateRotationControls() {
+  const select = document.getElementById('startsAway');
+  select.innerHTML = state.teams.map((t, i) =>
+    `<option value="${i}" ${i === state.rotation.startsAwayIndex ? 'selected' : ''}>${esc(t.name)}</option>`
+  ).join('');
+
+  document.getElementById('daysOnBase').value = state.rotation.daysOnBase;
+  document.getElementById('daysOffBase').value = state.rotation.daysOffBase;
+  document.getElementById('rotationStart').value = state.rotation.startDate;
+  document.getElementById('minCoverage').value = state.minCoverage;
+}
+
+function calendarNav(dir) {
+  calendarOffset += dir;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const now = new Date();
+  const viewDate = new Date(now.getFullYear(), now.getMonth() + calendarOffset, 1);
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+
+  document.getElementById('calendarTitle').textContent =
+    viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+
+  // Day headers
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-header';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Check history boundary: 3 weeks ago
+  const historyLimit = new Date(today);
+  historyLimit.setDate(historyLimit.getDate() - 21);
+
+  // Empty cells before first day
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  const warnings = [];
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    const dateStr = date.toISOString().slice(0, 10);
+    const isToday = date.getTime() === today.getTime();
+    const isHistory = date < today;
+    const isTooOld = date < historyLimit;
+
+    if (isTooOld) {
+      const el = document.createElement('div');
+      el.className = 'cal-day empty';
+      grid.appendChild(el);
+      continue;
+    }
+
+    const awayTeam = getAwayTeamForDate(dateStr);
+    const onBaseCount = getOnBaseCount(dateStr);
+    const belowMin = onBaseCount < state.minCoverage && getTotalPeople() > 0;
+
+    if (belowMin) {
+      warnings.push({ date: dateStr, count: onBaseCount });
+    }
+
+    const el = document.createElement('div');
+    el.className = 'cal-day' +
+      (isHistory ? ' history' : '') +
+      (isToday ? ' today' : '') +
+      (belowMin ? ' warning' : '');
+
+    // Check for requests/swaps on this day
+    const hasRequests = state.requests.some(r => dateStr >= r.startDate && dateStr <= r.endDate);
+    const hasSwaps = state.swaps.some(s => s.date === dateStr);
+
+    let icons = '';
+    if (hasRequests) icons += '⚠';
+    if (hasSwaps) icons += '↔';
+
+    el.innerHTML = `
+      <div class="cal-day-num">${day}</div>
+      ${state.teams.map((t, i) => {
+        const isAway = i === awayTeam;
+        return `<div class="cal-team-badge ${isAway ? 'away' : 'on-base'}" data-team="${i}">${esc(t.name)}</div>`;
+      }).join('')}
+      ${belowMin ? `<div style="color:var(--warning);font-size:0.5625rem;margin-top:2px">${onBaseCount}/${state.minCoverage}</div>` : ''}
+      ${icons ? `<div class="cal-icons">${icons}</div>` : ''}
+    `;
+    grid.appendChild(el);
+  }
+
+  // Render coverage warnings
+  const warningsEl = document.getElementById('coverageWarnings');
+  if (warnings.length > 0) {
+    warningsEl.innerHTML = `<div class="alert alert-warning">
+      ${warnings.length} day${warnings.length > 1 ? 's' : ''} below minimum coverage (${state.minCoverage}):
+      ${warnings.slice(0, 5).map(w => `${w.date} (${w.count})`).join(', ')}
+      ${warnings.length > 5 ? `... and ${warnings.length - 5} more` : ''}
+    </div>`;
+  } else {
+    warningsEl.innerHTML = '';
+  }
+}
+
+// === Requests ===
+
+function populatePersonSelects() {
+  const members = getAllMembers();
+  const options = members.map(m =>
+    `<option value="${m.id}">${esc(m.name)} (${esc(m.teamName)})</option>`
+  ).join('');
+
+  ['reqPerson', 'swapOut', 'swapIn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = options || '<option value="">No members</option>';
+  });
+}
+
+function addRequest() {
+  const personId = parseInt(document.getElementById('reqPerson').value);
+  const type = document.getElementById('reqType').value;
+  const startDate = document.getElementById('reqStart').value;
+  const endDate = document.getElementById('reqEnd').value;
+  const reason = document.getElementById('reqReason').value;
+
+  if (!personId || !startDate || !endDate) {
+    showNotification('Please fill in all fields.', 'warning');
+    return;
+  }
+  if (startDate > endDate) {
+    showNotification('Start date must be before end date.', 'warning');
+    return;
+  }
+
+  state.requests.push({
+    id: state.nextRequestId++,
+    personId,
+    type,
+    startDate,
+    endDate,
+    reason
+  });
+
+  save();
+  renderRequests();
+  checkSwapSuggestions();
+}
+
+async function removeRequest(id) {
+  const ok = await showConfirm('Remove Request', 'Remove this special request?');
+  if (!ok) return;
+  state.requests = state.requests.filter(r => r.id !== id);
+  save();
+  renderRequests();
+}
+
+function renderRequests() {
+  populatePersonSelects();
+  const listEl = document.getElementById('requestList');
+
+  if (state.requests.length === 0) {
+    listEl.innerHTML = '<p style="color:var(--text-dim);font-size:0.8125rem;">No active requests.</p>';
+    return;
+  }
+
+  listEl.innerHTML = state.requests.map(r => {
+    const member = findMember(r.personId);
+    const name = member ? member.name : 'Unknown';
+    const typeLabel = r.type === 'blackout' ? 'Blackout' : r.type === 'prefer-off' ? 'Prefer Off' : 'Prefer On';
+    const typeClass = r.type === 'blackout' ? 'blackout' : 'preference';
+    const reasonLabel = r.reason.charAt(0).toUpperCase() + r.reason.slice(1).replace('-', ' ');
+
+    return `<div class="request-item">
+      <span>
+        <strong>${esc(name)}</strong>
+        <span class="${typeClass}"> ${typeLabel}</span>
+        ${r.startDate} to ${r.endDate}
+        <span class="badge" style="background:var(--surface);border:1px solid var(--border)">${reasonLabel}</span>
+      </span>
+      <button class="btn-sm btn-danger" onclick="removeRequest(${r.id})">✕</button>
+    </div>`;
+  }).join('');
+
+  checkSwapSuggestions();
+}
+
+// === Swap Suggestions ===
+
+function checkSwapSuggestions() {
+  if (getTotalPeople() === 0) return;
+
+  const suggestionsEl = document.getElementById('swapSuggestions');
+  const suggestions = [];
+
+  // Check next 30 days for coverage gaps caused by blackouts
+  const today = new Date();
+  for (let d = 0; d < 30; d++) {
+    const date = new Date(today);
+    date.setDate(date.getDate() + d);
+    const dateStr = date.toISOString().slice(0, 10);
+
+    const onBaseCount = getOnBaseCount(dateStr);
+    if (onBaseCount < state.minCoverage) {
+      // Find candidates from away team who don't have blackouts
+      const awayTeam = getAwayTeamForDate(dateStr);
+      const candidates = state.teams[awayTeam].members.filter(m => {
+        const status = getEffectiveStatus(m.id, dateStr);
+        return status === 'away' && !state.requests.some(r =>
+          r.personId === m.id && r.type === 'blackout' &&
+          dateStr >= r.startDate && dateStr <= r.endDate
+        );
+      });
+
+      if (candidates.length > 0) {
+        suggestions.push({
+          date: dateStr,
+          count: onBaseCount,
+          candidates: candidates.slice(0, 3)
+        });
+      }
+    }
+  }
+
+  if (suggestions.length > 0) {
+    suggestionsEl.innerHTML = `<div class="card">
+      <h2>Swap Suggestions</h2>
+      <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:0.75rem">
+        These days are below minimum coverage. Consider swapping someone in.
+      </p>
+      ${suggestions.slice(0, 5).map(s => `
+        <div class="request-item">
+          <span>${s.date} — ${s.count}/${state.minCoverage} on base</span>
+          <span>
+            ${s.candidates.map(c => `
+              <button class="btn-sm btn-warning" onclick="suggestSwap('${s.date}', ${c.id})">
+                Bring ${esc(c.name)}
+              </button>
+            `).join(' ')}
+          </span>
+        </div>
+      `).join('')}
+    </div>`;
+  } else {
+    suggestionsEl.innerHTML = '';
+  }
+}
+
+async function suggestSwap(dateStr, onPersonId) {
+  // Find someone on base who could go off (least base days)
+  const onBase = getAllMembers().filter(m =>
+    getEffectiveStatus(m.id, dateStr) === 'on-base'
+  ).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
+
+  if (onBase.length === 0) {
+    showNotification('No one on base to swap out.', 'warning');
+    return;
+  }
+
+  const offPerson = onBase[0]; // Person with most base days goes off
+  const onPerson = findMember(onPersonId);
+
+  const ok = await showConfirm('Accept Swap Suggestion',
+    `Swap ${offPerson.name} (off base) with ${onPerson.name} (on base) on ${dateStr}?`);
+  if (!ok) return;
+
+  state.swaps.push({
+    id: state.nextSwapId++,
+    date: dateStr,
+    offPersonId: offPerson.id,
+    onPersonId: onPersonId
+  });
+  save();
+  renderRequests();
+  showNotification('Swap applied.', 'info');
+}
+
+function executeSwap() {
+  const date = document.getElementById('swapDate').value;
+  const offId = parseInt(document.getElementById('swapOut').value);
+  const onId = parseInt(document.getElementById('swapIn').value);
+
+  if (!date) {
+    showNotification('Please select a date.', 'warning');
+    return;
+  }
+  if (!offId || !onId) {
+    showNotification('Please select both people.', 'warning');
+    return;
+  }
+  if (offId === onId) {
+    showNotification('Cannot swap a person with themselves.', 'warning');
+    return;
+  }
+
+  state.swaps.push({
+    id: state.nextSwapId++,
+    date,
+    offPersonId: offId,
+    onPersonId: onId
+  });
+  save();
+  renderRequests();
+  showNotification('Swap applied.', 'info');
+}
+
+// === Dashboard ===
+
+function recalculateDays() {
+  // Reset counts
+  state.teams.forEach(t => t.members.forEach(m => { m.baseDays = 0; m.awayDays = 0; }));
+
+  // Count over past 90 days + future scheduled
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(start.getDate() - 90);
+
+  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+    const dateStr = d.toISOString().slice(0, 10);
+    getAllMembers().forEach(m => {
+      const member = state.teams[m.teamIndex].members.find(x => x.id === m.id);
+      if (!member) return;
+      const status = getEffectiveStatus(m.id, dateStr);
+      if (status === 'on-base') member.baseDays = (member.baseDays || 0) + 1;
+      else member.awayDays = (member.awayDays || 0) + 1;
+    });
+  }
+  save();
+}
+
+function renderDashboard() {
+  recalculateDays();
+
+  const members = getAllMembers().sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
+  const maxDays = Math.max(...members.map(m => m.baseDays || 0), 1);
+  const tbody = document.getElementById('dashboardBody');
+
+  if (members.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-dim)">No team members yet.</td></tr>';
+    return;
+  }
+
+  // Gather absence reasons per person
+  const reasonsByPerson = {};
+  state.requests.forEach(r => {
+    if (!reasonsByPerson[r.personId]) reasonsByPerson[r.personId] = [];
+    const label = r.reason.charAt(0).toUpperCase() + r.reason.slice(1).replace('-', ' ');
+    if (!reasonsByPerson[r.personId].includes(label)) {
+      reasonsByPerson[r.personId].push(label);
+    }
+  });
+
+  tbody.innerHTML = members.map(m => {
+    const pct = ((m.baseDays || 0) / maxDays * 100).toFixed(0);
+    const reasons = reasonsByPerson[m.id] || [];
+    const teamColor = TEAM_COLORS[m.teamIndex];
+
+    return `<tr>
+      <td>${esc(m.name)}</td>
+      <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
+      <td>${m.baseDays || 0}</td>
+      <td>${m.awayDays || 0}</td>
+      <td>
+        <div class="bar-container">
+          <div class="bar-fill" style="width:${pct}%;background:${teamColor}"></div>
+        </div>
+      </td>
+      <td>${reasons.length > 0 ? reasons.map(r => `<span class="badge" style="background:var(--surface2);border:1px solid var(--border)">${r}</span>`).join(' ') : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// === Render All ===
+
+function renderAll() {
+  renderTeams();
+  populateRotationControls();
+  populatePersonSelects();
+}
+
+// === Utility ===
+
+function esc(str) {
+  const el = document.createElement('span');
+  el.textContent = str;
+  return el.innerHTML;
+}
+
+// === Init ===
+
+load();
+renderAll();
+</script>
+</body>
+</html>
