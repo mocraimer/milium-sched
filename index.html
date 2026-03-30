@@ -524,39 +524,6 @@ input:focus, select:focus { border-color: var(--accent); }
 .request-item .blackout { color: var(--danger); }
 .request-item .preference { color: var(--accent); }
 
-/* === Dashboard === */
-.dashboard-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8125rem;
-}
-
-.dashboard-table th, .dashboard-table td {
-  padding: 0.5rem 0.75rem;
-  text-align: right;
-  border-bottom: 1px solid var(--border);
-}
-
-.dashboard-table th {
-  color: var(--text-dim);
-  font-weight: 600;
-  font-size: 0.75rem;
-}
-
-.bar-container {
-  width: 100%;
-  height: 16px;
-  background: var(--surface2);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  border-radius: 8px;
-  transition: width 0.3s;
-}
-
 /* === Swap Panel === */
 .swap-panel {
   background: var(--surface2);
@@ -603,7 +570,7 @@ input:focus, select:focus { border-color: var(--accent); }
     <button class="active" onclick="showSection('teams')">צוותים</button>
     <button onclick="showSection('schedule')">לוח זמנים</button>
     <button onclick="showSection('requests')">בקשות</button>
-    <button onclick="showSection('dashboard')">לוח מחוונים</button>
+
   </nav>
   <div class="header-actions">
     <button class="btn-ghost btn-sm" onclick="exportData()">ייצוא</button>
@@ -700,17 +667,6 @@ input:focus, select:focus { border-color: var(--accent); }
     <div id="swapSuggestions"></div>
   </section>
 
-  <!-- ==================== DASHBOARD SECTION ==================== -->
-  <section id="sec-dashboard">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;margin-bottom:1rem" id="dashboardCards"></div>
-    <div class="card">
-      <h2>מעקב שירות</h2>
-      <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:1rem;">
-        נתוני ימי שירות ב-90 הימים האחרונים + ימים קודמים שהוזנו ידנית.
-      </p>
-      <div id="dashboardContent"></div>
-    </div>
-  </section>
 </main>
 
 <!-- Edit Member Modal -->
@@ -722,15 +678,6 @@ input:focus, select:focus { border-color: var(--accent); }
         <input type="checkbox" id="editDrafted" checked>
         מגויס
       </label>
-      <label style="font-size:0.8125rem">
-        ימים קודמים בבסיס
-        <input type="number" id="editPriorBase" min="0" value="0" style="width:100%;margin-top:0.25rem">
-      </label>
-      <label style="font-size:0.8125rem">
-        ימים קודמים בחוץ
-        <input type="number" id="editPriorAway" min="0" value="0" style="width:100%;margin-top:0.25rem">
-      </label>
-      <p style="font-size:0.6875rem;color:var(--text-dim)">ימים מלפני השימוש בכלי הזה. מתווספים לסכום התורנות לצורך מעקב.</p>
     </div>
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closeEditMember()">ביטול</button>
@@ -906,8 +853,6 @@ function openEditMember(personId, teamIndex) {
   editMemberTeam = teamIndex;
   document.getElementById('editMemberTitle').textContent = member.name;
   document.getElementById('editDrafted').checked = member.drafted !== false;
-  document.getElementById('editPriorBase').value = member.priorBaseDays || 0;
-  document.getElementById('editPriorAway').value = member.priorAwayDays || 0;
   document.getElementById('editMemberModal').classList.add('active');
 }
 
@@ -922,11 +867,8 @@ function saveEditMember() {
   const member = state.teams[editMemberTeam].members.find(m => m.id === editMemberId);
   if (!member) return;
   member.drafted = document.getElementById('editDrafted').checked;
-  member.priorBaseDays = Math.max(0, parseInt(document.getElementById('editPriorBase').value) || 0);
-  member.priorAwayDays = Math.max(0, parseInt(document.getElementById('editPriorAway').value) || 0);
   save();
   closeEditMember();
-  recalculateDays();
   renderTeams();
 }
 
@@ -940,7 +882,6 @@ function showSection(name) {
 
   if (name === 'schedule') renderCalendar();
   if (name === 'requests') renderRequests();
-  if (name === 'dashboard') renderDashboard();
 }
 
 // === Teams ===
@@ -977,7 +918,7 @@ function renderTeams() {
       <ul class="member-list" id="memberList-${ti}">
         ${team.members.map(m => `
           <li class="member-item" draggable="true" data-person-id="${m.id}" data-team="${ti}">
-            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer;${m.drafted === false ? 'opacity:0.5' : ''}">${esc(m.name)}${m.drafted === false ? ' <span class="member-days">(משוחרר)</span>' : ` <span class="member-days">${m.baseDays || 0} ימים בבסיס</span>`}</span>
+            <span onclick="openEditMember(${m.id}, ${ti})" style="cursor:pointer;${m.drafted === false ? 'opacity:0.5' : ''}">${esc(m.name)}${m.drafted === false ? ' <span class="member-days">(משוחרר)</span>' : ''}</span>
             <span class="member-actions">
               <select class="move-select" onchange="moveMember(${m.id}, ${ti}, parseInt(this.value)); this.selectedIndex=0;">
                 <option value="">העבר...</option>
@@ -1011,10 +952,6 @@ function addMember(teamIndex) {
   state.teams[teamIndex].members.push({
     id: state.nextPersonId++,
     name,
-    baseDays: 0,
-    awayDays: 0,
-    priorBaseDays: 0,
-    priorAwayDays: 0,
     drafted: true
   });
   input.value = '';
@@ -1681,18 +1618,17 @@ function checkSwapSuggestions() {
 }
 
 async function suggestSwap(dateStr, onPersonId) {
-  // Find someone on base who could go off (most base days for fairness)
   const onBase = getAllMembers().filter(m =>
     m.drafted !== false &&
     getEffectiveStatus(m.id, dateStr) === 'on-base'
-  ).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
+  );
 
   if (onBase.length === 0) {
     showNotification('אין אף אחד בבסיס להחלפה.', 'warning');
     return;
   }
 
-  const offPerson = onBase[0]; // Person with most base days goes off
+  const offPerson = onBase[0];
   const onPerson = findMember(onPersonId);
   if (!onPerson) {
     showNotification('האדם כבר לא קיים.', 'warning');
@@ -1748,113 +1684,6 @@ function executeSwap() {
   save();
   renderRequests();
   showNotification('ההחלפה בוצעה.', 'info');
-}
-
-// === Dashboard ===
-
-function recalculateDays() {
-  // Start from prior (historical) days, then add rotation-computed days
-  // Skip non-drafted members entirely — their counts are frozen
-  state.teams.forEach(t => t.members.forEach(m => {
-    if (m.drafted === false) return;
-    m.baseDays = m.priorBaseDays || 0;
-    m.awayDays = m.priorAwayDays || 0;
-  }));
-
-  const today = new Date();
-  const start = new Date(today);
-  start.setDate(start.getDate() - 90);
-
-  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-    const dateStr = toDateStr(d);
-    getAllMembers().forEach(m => {
-      if (m.drafted === false) return;
-      const member = state.teams[m.teamIndex].members.find(x => x.id === m.id);
-      if (!member) return;
-      const status = getEffectiveStatus(m.id, dateStr);
-      if (status === 'on-base') member.baseDays = (member.baseDays || 0) + 1;
-      else member.awayDays = (member.awayDays || 0) + 1;
-    });
-  }
-  save();
-}
-
-function renderDashboard() {
-  recalculateDays();
-
-  const allMembers = getAllMembers();
-  const drafted = allMembers.filter(m => m.drafted !== false).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
-  const nonDrafted = allMembers.filter(m => m.drafted === false).sort((a, b) => (b.baseDays || 0) - (a.baseDays || 0));
-
-  // Summary cards
-  const cardsEl = document.getElementById('dashboardCards');
-  const avgBase = drafted.length > 0 ? Math.round(drafted.reduce((s, m) => s + (m.baseDays || 0), 0) / drafted.length) : 0;
-  const avgAway = drafted.length > 0 ? Math.round(drafted.reduce((s, m) => s + (m.awayDays || 0), 0) / drafted.length) : 0;
-
-  cardsEl.innerHTML = `
-    <div class="card" style="text-align:center">
-      <div style="font-size:0.75rem;color:var(--text-dim)">מגויסים</div>
-      <div style="font-size:1.5rem;font-weight:700">${drafted.length}</div>
-    </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:0.75rem;color:var(--text-dim)">ממוצע בבסיס</div>
-      <div style="font-size:1.5rem;font-weight:700">${avgBase} <span style="font-size:0.75rem;font-weight:400">ימים</span></div>
-    </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:0.75rem;color:var(--text-dim)">ממוצע בחוץ</div>
-      <div style="font-size:1.5rem;font-weight:700">${avgAway} <span style="font-size:0.75rem;font-weight:400">ימים</span></div>
-    </div>
-  `;
-
-  const contentEl = document.getElementById('dashboardContent');
-
-  if (allMembers.length === 0) {
-    contentEl.innerHTML = '<p style="color:var(--text-dim)">אין חברי צוות עדיין.</p>';
-    return;
-  }
-
-  let html = '';
-
-  // Drafted section
-  if (drafted.length > 0) {
-    html += `<h3 style="color:var(--text-dim);font-size:0.875rem;margin-bottom:0.5rem">מגויסים</h3>
-    <table class="dashboard-table">
-      <thead><tr><th>שם</th><th>צוות</th><th>בבסיס</th><th>בחוץ</th><th>יחס</th></tr></thead>
-      <tbody>${drafted.map(m => {
-        const total = (m.baseDays || 0) + (m.awayDays || 0);
-        const pct = total > 0 ? ((m.baseDays || 0) / total * 100).toFixed(0) : 0;
-        const teamColor = TEAM_COLORS[m.teamIndex];
-        return `<tr>
-          <td>${esc(m.name)}</td>
-          <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
-          <td>${m.baseDays || 0}</td>
-          <td>${m.awayDays || 0}</td>
-          <td><div class="bar-container"><div class="bar-fill" style="width:${pct}%;background:${teamColor}"></div></div></td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table>`;
-  }
-
-  // Non-drafted section
-  if (nonDrafted.length > 0) {
-    html += `<h3 style="color:var(--text-dim);font-size:0.875rem;margin:1.5rem 0 0.5rem">משוחררים</h3>
-    <table class="dashboard-table">
-      <thead><tr><th>שם</th><th>צוות</th><th>בבסיס</th><th>בחוץ</th><th>סה״כ שרת</th></tr></thead>
-      <tbody>${nonDrafted.map(m => {
-        const total = (m.baseDays || 0) + (m.awayDays || 0);
-        const teamColor = TEAM_COLORS[m.teamIndex];
-        return `<tr style="opacity:0.7">
-          <td>${esc(m.name)}</td>
-          <td><span class="badge" style="background:${teamColor};color:#000">${esc(m.teamName)}</span></td>
-          <td>${m.baseDays || 0}</td>
-          <td>${m.awayDays || 0}</td>
-          <td>${total} ימים</td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table>`;
-  }
-
-  contentEl.innerHTML = html;
 }
 
 function getExtensionsForDate(dateStr, teamIndex) {
